@@ -1,11 +1,11 @@
 {
-  "display_name": "Moon Vault（月馆藏宝箱）",
+  "display_name": "月馆藏宝阁Moon Vault",
   "loading_order": 120,
   "requires": [],
   "optional": [],
   "js": "dist/index.js",
   "author": "shiyue7487",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "homePage": "https://github.com/shiyue7487/Moon-Vault",
   "auto_update": true
 }
