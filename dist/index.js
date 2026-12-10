@@ -206,6 +206,7 @@ async function mountMoonVault() {
 }
 
 function initializeMoonVault() {
+  try { performance.setResourceTimingBufferSize?.(2000); } catch { /* 浏览器不支持时忽略 */ }
   watchExtensionControls();
   void mountMoonVault().catch((error) => setExtensionStatus(`面板加载失败：${error.message}`, true));
 }

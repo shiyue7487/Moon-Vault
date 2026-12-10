@@ -783,7 +783,8 @@
         else groups.slice(0, 12).forEach((g, i) => lines.push(`${i + 1}. ${g.name}：${formatDuration(g.totalMs)}，共 ${g.count} 个文件`));
         lines.push("", "五、给你的建议");
         const advice = state.report ? buildAdvice(state.report) : buildTimingAdvice();
-        lines.push(...advice.map((a) => `· ${a}`));
+        if (advice.length) lines.push(...advice.map((a) => `· ${a}`));
+        else lines.push("· 本次未发现明显问题，启动和运行都在正常范围。");
         if (groups.length && groups[0].totalMs > 1000) lines.push(`· 「${groups[0].name}」加载最慢，若不需要可先在扩展页停用它再测一次启动。`);
         lines.push("", "说明：这里统计的是各扩展“文件加载”耗时；某扩展的代码执行是否卡顿，浏览器无法直接归属，需停用它后对比启动来判断。");
         return lines.join("\n");
