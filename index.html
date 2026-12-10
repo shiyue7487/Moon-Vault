@@ -35,6 +35,9 @@
     .mv-stage {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
       z-index: 9998;
       display: flex;
       align-items: center;
@@ -241,7 +244,8 @@
     .mv-fab {
       position: fixed;
       right: max(16px, env(safe-area-inset-right));
-      bottom: calc(86px + env(safe-area-inset-bottom));
+      top: calc(100vh - 138px - env(safe-area-inset-bottom));
+      top: calc(100dvh - 138px - env(safe-area-inset-bottom));
       z-index: 9997;
       display: grid;
       width: 52px;
@@ -259,6 +263,9 @@
     .mv-report-layer {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
       z-index: 10010;
       display: flex;
       align-items: flex-end;
@@ -270,7 +277,7 @@
     .mv-report-sheet h2 { margin: 0; font-size: 15px; }
     .mv-report-preview { min-height: 160px; margin: 14px 0; overflow: auto; padding: 13px; border-radius: 12px; color: var(--mv-muted); background: var(--mv-card); font: 11px/1.75 "SFMono-Regular", Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
 
-    .mv-toast { position: fixed; bottom: calc(24px + env(safe-area-inset-bottom)); left: 50%; z-index: 10020; max-width: calc(100% - 32px); padding: 10px 14px; border: 1px solid var(--mv-line); border-radius: 11px; color: var(--mv-text); background: #292a36; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35); font-size: 11px; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: 160ms ease; }
+    .mv-toast { position: fixed; top: calc(100vh - 64px - env(safe-area-inset-bottom)); top: calc(100dvh - 64px - env(safe-area-inset-bottom)); left: 50%; z-index: 10020; max-width: calc(100% - 32px); padding: 10px 14px; border: 1px solid var(--mv-line); border-radius: 11px; color: var(--mv-text); background: #292a36; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35); font-size: 11px; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: 160ms ease; }
     .mv-toast.visible { opacity: 1; transform: translate(-50%, 0); }
 
     .moon-vault-external-entry { margin: 4px; cursor: pointer; }
