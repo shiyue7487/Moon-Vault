@@ -275,6 +275,9 @@
     .mv-report-sheet { display: flex; width: min(100%, 430px); max-height: 86dvh; flex-direction: column; padding: 17px 15px calc(15px + env(safe-area-inset-bottom)); border: 1px solid var(--mv-line); border-radius: 22px 22px 0 0; background: var(--mv-panel); }
     .mv-report-sheet header { display: flex; align-items: center; justify-content: space-between; }
     .mv-report-sheet h2 { margin: 0; font-size: 15px; }
+    .mv-report-tabs { display: flex; gap: 8px; margin-top: 12px; }
+    .mv-report-tab { flex: 1; min-height: 34px; border: 1px solid var(--mv-line); border-radius: 10px; color: var(--mv-muted); background: var(--mv-soft); font-size: 12px; cursor: pointer; }
+    .mv-report-tab.active { color: #1d1727; border-color: #d5c4fa; background: #cbb5f6; }
     .mv-report-preview { min-height: 160px; margin: 14px 0; overflow: auto; padding: 13px; border-radius: 12px; color: var(--mv-muted); background: var(--mv-card); font: 11px/1.75 "SFMono-Regular", Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
 
     .mv-toast { position: fixed; top: calc(100vh - 64px - env(safe-area-inset-bottom)); top: calc(100dvh - 64px - env(safe-area-inset-bottom)); left: 50%; z-index: 10020; max-width: calc(100% - 32px); padding: 10px 14px; border: 1px solid var(--mv-line); border-radius: 11px; color: var(--mv-text); background: #292a36; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35); font-size: 11px; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: 160ms ease; }
@@ -346,6 +349,8 @@
           <p class="mv-subnote" id="timingNote">启动耗时优先采用酒馆 APP_READY 事件；未捕获时显示页面 load 耗时。</p>
           <button class="mv-secondary mv-full" id="cardTimingButton" type="button">记录下一次开卡</button>
           <p class="mv-button-note">点击后会收起面板，再点击一张角色卡。聊天切换完成时自动停止计时。</p>
+          <button class="mv-primary mv-full" id="startupTestButton" type="button" style="margin-top: 10px;">开始启动检测</button>
+          <p class="mv-button-note">点击后酒馆会自动刷新，刷新完成自动弹出启动耗时和各扩展加载明细，无需手动操作。</p>
         </section>
 
         <section class="mv-card">
@@ -396,8 +401,9 @@
   <div class="mv-report-layer" id="reportLayer" hidden>
     <section class="mv-report-sheet" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
       <header><h2 id="reportTitle">月馆藏宝阁Moon Vault 检测报告</h2><button class="mv-icon-button" id="closeReportButton" type="button" aria-label="关闭报告">×</button></header>
+      <div class="mv-report-tabs"><button class="mv-report-tab active" id="reportTabUser" type="button">给用户看</button><button class="mv-report-tab" id="reportTabAi" type="button">给 AI 看</button></div>
       <pre class="mv-report-preview" id="reportPreview"></pre>
-      <button class="mv-primary mv-full" id="copyButton" type="button">复制诊断报告</button>
+      <button class="mv-primary mv-full" id="copyButton" type="button">复制当前报告</button>
     </section>
   </div>
   <div class="mv-toast" id="toast" role="status"></div>
@@ -420,6 +426,7 @@
         cardBadge: byId("cardBadge"), cardTimingButton: byId("cardTimingButton"), timingNote: byId("timingNote"),
         reportSummary: byId("reportSummary"), viewReportButton: byId("viewReportButton"), downloadButton: byId("downloadButton"),
         reportLayer: byId("reportLayer"), reportPreview: byId("reportPreview"), closeReportButton: byId("closeReportButton"), copyButton: byId("copyButton"),
+        startupTestButton: byId("startupTestButton"), reportTabUser: byId("reportTabUser"), reportTabAi: byId("reportTabAi"),
         entryFab: byId("entryFab"), entryQuickReply: byId("entryQuickReply"), entryWand: byId("entryWand"), entryNote: byId("entryNote"),
         p95Detail: byId("p95Detail"), maxFrameDetail: byId("maxFrameDetail"), blockingDetail: byId("blockingDetail"),
         maxTaskDetail: byId("maxTaskDetail"), slowFrameDetail: byId("slowFrameDetail"), durationDetail: byId("durationDetail"), adviceList: byId("adviceList"),
@@ -436,7 +443,7 @@
         startup: { domReady: null, loaded: null, appReady: globalThis.__moonVaultAppReady ?? null },
         card: { armed: false, active: false, startedAt: 0, name: "", signature: "", timeout: 0, debounce: 0, observer: null, lastResult: null },
         entries: { fab: true, quickReply: false, wand: false },
-        tavernEvents: null
+        tavernEvents: null, reportTab: "user"
       };
 
       function formatDuration(milliseconds) {
@@ -736,6 +743,51 @@
         const cardText = state.card.lastResult ? `开卡 ${formatDuration(state.card.lastResult.duration)}` : "开卡未记录";
         elements.reportSummary.textContent = `${performanceText}；${cardText}。报告包含启动、环境、详细指标和排查建议。`;
       }
+      function collectExtensionResources() {
+        const groups = new Map();
+        for (const entry of performance.getEntriesByType("resource")) {
+          const match = entry.name.match(/\/scripts\/extensions\/(?:third-party\/)?([^/]+)\//);
+          if (!match) continue;
+          let name;
+          try { name = decodeURIComponent(match[1]); } catch { name = match[1]; }
+          if (!groups.has(name)) groups.set(name, { name, count: 0, totalMs: 0, resources: [] });
+          const group = groups.get(name);
+          group.count += 1;
+          group.totalMs += entry.duration;
+          group.resources.push({ file: entry.name.split("/").pop()?.split("?")[0] || entry.name, url: entry.name, duration: Math.round(entry.duration), size: entry.transferSize || 0 });
+        }
+        return [...groups.values()].map((g) => ({ ...g, totalMs: Math.round(g.totalMs), resources: g.resources.sort((a, b) => b.duration - a.duration) })).sort((a, b) => b.totalMs - a.totalMs);
+      }
+      function startStartupTest() {
+        try { localStorage.setItem("moonVault.startupTest", JSON.stringify({ active: true, startedAt: Date.now() })); }
+        catch { showToast("无法写入本地存储，启动检测不可用"); return; }
+        showToast("即将刷新酒馆，刷新后自动显示启动结果");
+        setTimeout(() => location.reload(), 600);
+      }
+      function createUserReport() {
+        const startup = state.startup.appReady ?? state.startup.loaded;
+        const card = state.card.lastResult;
+        const groups = collectExtensionResources();
+        const lines = ["【酒馆体检结果 · 通俗版】", `生成时间：${new Date().toLocaleString("zh-CN")}`, ""];
+        lines.push("一、酒馆启动");
+        if (startup != null) {
+          lines.push(`启动用了 ${formatDuration(startup)}。`);
+          lines.push(startup > 10000 ? "评价：偏慢（超过 10 秒）。" : startup > 5000 ? "评价：一般（5~10 秒）。" : "评价：正常。");
+        } else lines.push("本次未测到启动耗时，可点“开始启动检测”。");
+        lines.push("", "二、打开角色卡");
+        lines.push(card ? `打开「${card.name}」用了 ${formatDuration(card.duration)}。` : "还没记录开卡。");
+        lines.push("", "三、运行流畅度");
+        lines.push(state.report ? `评分 ${state.report.score}/100（${state.report.level}）。` : "还没做流畅度自检。");
+        lines.push("", "四、各扩展加载情况（按耗时从高到低）");
+        if (!groups.length) lines.push("没抓到扩展加载记录，可能走了缓存，建议做一次启动检测。");
+        else groups.slice(0, 12).forEach((g, i) => lines.push(`${i + 1}. ${g.name}：${formatDuration(g.totalMs)}，共 ${g.count} 个文件`));
+        lines.push("", "五、给你的建议");
+        const advice = state.report ? buildAdvice(state.report) : buildTimingAdvice();
+        lines.push(...advice.map((a) => `· ${a}`));
+        if (groups.length && groups[0].totalMs > 1000) lines.push(`· 「${groups[0].name}」加载最慢，若不需要可先在扩展页停用它再测一次启动。`);
+        lines.push("", "说明：这里统计的是各扩展“文件加载”耗时；某扩展的代码执行是否卡顿，浏览器无法直接归属，需停用它后对比启动来判断。");
+        return lines.join("\n");
+      }
       function createReport() {
         const report = state.report;
         const startup = state.startup;
@@ -765,23 +817,40 @@
             `DOM 节点：${report.domCount} 个`, `聊天楼层：${report.messageCount} 层`
           );
         }
-        lines.push("", "四、排查建议");
+        lines.push("", "四、扩展资源加载明细（resource timing，按总耗时排序）");
+        const extGroups = collectExtensionResources();
+        if (!extGroups.length) {
+          lines.push("未捕获扩展资源记录（可能全部命中缓存）。");
+        } else {
+          extGroups.forEach((g) => {
+            lines.push(`${g.name}: 共 ${g.count} 个文件，总耗时 ${g.totalMs} ms`);
+            g.resources.forEach((r) => lines.push(`  - ${r.file}: ${r.duration} ms, ${r.size} B`));
+          });
+        }
+        lines.push("", "五、排查建议");
         const advice = report ? buildAdvice(report) : buildTimingAdvice();
         lines.push(...(advice.length ? advice.map((text, index) => `${index + 1}. ${text}`) : ["暂无异常建议；可完成一次流畅度自检获得更多数据。"]));
         lines.push("", "说明：启动和开卡耗时受缓存、设备与扩展影响；DOM 变化计时为估算，建议多次复测对比。");
         return lines.join("\n");
       }
-      function openReport() { elements.reportPreview.textContent = createReport(); elements.reportLayer.hidden = false; }
+      function currentReportText() { return state.reportTab === "ai" ? createReport() : createUserReport(); }
+      function renderReport() {
+        elements.reportPreview.textContent = currentReportText();
+        elements.reportTabUser.classList.toggle("active", state.reportTab === "user");
+        elements.reportTabAi.classList.toggle("active", state.reportTab === "ai");
+      }
+      function setReportTab(tab) { state.reportTab = tab; renderReport(); }
+      function openReport() { renderReport(); elements.reportLayer.hidden = false; }
       function closeReport() { elements.reportLayer.hidden = true; }
       function downloadReport() {
-        const blob = new Blob([createReport()], { type: "text/plain;charset=utf-8" });
+        const blob = new Blob([currentReportText()], { type: "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url; link.download = `Moon-Vault-检测报告-${new Date().toISOString().slice(0, 10)}.txt`; link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000); showToast("检测报告已生成");
       }
       async function copyReport() {
-        const report = createReport();
+        const report = currentReportText();
         try { await navigator.clipboard.writeText(report); showToast("诊断报告已复制"); }
         catch {
           const textarea = document.createElement("textarea"); textarea.value = report; textarea.style.position = "fixed"; textarea.style.opacity = "0";
@@ -841,6 +910,9 @@
       elements.close.addEventListener("click", closePanel);
       elements.startButton.addEventListener("click", () => state.running ? cancelTest() : startTest());
       elements.cardTimingButton.addEventListener("click", armCardTiming);
+      elements.startupTestButton.addEventListener("click", startStartupTest);
+      elements.reportTabUser.addEventListener("click", () => setReportTab("user"));
+      elements.reportTabAi.addEventListener("click", () => setReportTab("ai"));
       elements.viewReportButton.addEventListener("click", openReport);
       elements.closeReportButton.addEventListener("click", closeReport);
       elements.reportLayer.addEventListener("click", (event) => { if (event.target === elements.reportLayer) closeReport(); });

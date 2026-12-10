@@ -1,6 +1,8 @@
 const DISPLAY_NAME = "月馆藏宝阁Moon Vault";
 const EXTENSION_ID = "third-party/Moon-Vault";
 const CONTROLS_ID = "moon-vault-extension-entry";
+const STARTUP_TEST_KEY = "moonVault.startupTest";
+const STARTUP_RESULT_KEY = "moonVault.startupResult";
 let mountPromise = null;
 let controlsObserver = null;
 
@@ -118,6 +120,33 @@ function watchExtensionControls() {
   controlsObserver.observe(document.body, { childList: true, subtree: true });
 }
 
+async function completeStartupTest() {
+  let flag = null;
+  try { flag = JSON.parse(localStorage.getItem(STARTUP_TEST_KEY) || "null"); } catch { flag = null; }
+  if (!flag?.active) return;
+
+  const startupMs = Math.round(globalThis.__moonVaultAppReady ?? performance.now());
+  const result = {
+    startupMs,
+    startedAt: flag.startedAt,
+    finishedAt: Date.now(),
+    userAgent: navigator.userAgent,
+  };
+  globalThis.__moonVaultStartupTestResult = result;
+  try {
+    localStorage.setItem(STARTUP_RESULT_KEY, JSON.stringify(result));
+    localStorage.removeItem(STARTUP_TEST_KEY);
+  } catch { /* 存储不可用时仅保留内存结果 */ }
+
+  try {
+    await mountMoonVault();
+    const stage = document.getElementById("mvStage");
+    if (stage) stage.hidden = false;
+  } catch (error) {
+    console.error("[Moon Vault] 启动检测结果面板打开失败。", error);
+  }
+}
+
 async function captureTavernStartup() {
   try {
     const { eventSource, event_types } = await import("/script.js");
@@ -125,6 +154,7 @@ async function captureTavernStartup() {
       if (globalThis.__moonVaultAppReady === undefined) {
         globalThis.__moonVaultAppReady = performance.now();
       }
+      void completeStartupTest();
     });
   } catch (error) {
     console.warn("[Moon Vault] 无法订阅酒馆启动事件，将使用页面导航计时。", error);
