@@ -118,18 +118,6 @@ function watchExtensionControls() {
   controlsObserver.observe(document.body, { childList: true, subtree: true });
 }
 
-async function waitForTavernHelper() {
-  const startedAt = performance.now();
-  while (!document.querySelector("#tavern_helper .inline-drawer-content")) {
-    if (performance.now() - startedAt > 30000) {
-      console.warn("[Moon Vault] 等待酒馆助手超时，将加载独立扩展入口。");
-      break;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-}
-
 async function captureTavernStartup() {
   try {
     const { eventSource, event_types } = await import("/script.js");
@@ -150,7 +138,6 @@ async function mountMoonVault() {
 
   mountPromise = (async () => {
     await captureTavernStartup();
-    await waitForTavernHelper();
 
     const response = await fetch(new URL("../index.html", import.meta.url), { cache: "no-cache" });
     if (!response.ok) throw new Error(`界面文件读取失败：HTTP ${response.status}`);
