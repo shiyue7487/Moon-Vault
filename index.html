@@ -46,7 +46,10 @@
     .mv-app {
       display: flex;
       width: min(100%, 430px);
+      height: min(820px, calc(100vh - 32px));
       height: min(820px, calc(100dvh - 32px));
+      max-height: 100%;
+      min-height: 0;
       overflow: hidden;
       flex-direction: column;
       border: 1px solid var(--mv-line);
@@ -58,6 +61,7 @@
     .mv-appbar {
       display: flex;
       min-height: 68px;
+      flex: none;
       align-items: center;
       gap: 11px;
       padding: 12px 15px;
@@ -97,6 +101,7 @@
 
     .mv-content {
       flex: 1;
+      min-height: 0;
       overflow-x: hidden;
       overflow-y: auto;
       padding: 17px 15px calc(24px + env(safe-area-inset-bottom));
@@ -276,7 +281,7 @@
 
     @media (max-width: 520px) {
       .mv-stage { padding: 0; }
-      .mv-app { width: 100%; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
+      .mv-app { width: 100%; height: 100vh; height: 100dvh; max-height: 100%; border: 0; border-radius: 0; box-shadow: none; }
       .mv-appbar { padding-top: calc(12px + env(safe-area-inset-top)); }
     }
     @media (prefers-reduced-motion: reduce) {
