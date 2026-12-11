@@ -919,8 +919,10 @@
         }
         const bar = document.getElementById("qr--bar");
         const popout = document.querySelector("#qr--popout .qr--body");
-        if (bar && !bar.querySelector(".moon-vault-external-entry")) bar.prepend(makeQrEntry());
-        if (popout && !popout.querySelector(".moon-vault-external-entry")) popout.prepend(makeQrEntry());
+        const barHolder = bar?.querySelector(":scope > .qr--buttons") || bar;
+        const popHolder = popout?.querySelector(":scope > .qr--buttons") || popout;
+        if (barHolder && !bar.querySelector(".moon-vault-external-entry")) barHolder.prepend(makeQrEntry());
+        if (popHolder && !popout.querySelector(".moon-vault-external-entry")) popHolder.prepend(makeQrEntry());
         return Boolean(bar || popout);
       }
       function ensureWandEntry() {

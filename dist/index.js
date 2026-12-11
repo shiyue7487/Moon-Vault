@@ -164,7 +164,16 @@ function ensureExtensionControls() {
   entriesNote.textContent = "三项都能关。关掉后可用上方的“打开月馆藏宝阁”按钮进入。";
   entriesRow.appendChild(entriesNote);
 
-  content.append(openButton, updateButton, status, entriesRow);
+  const actionRow = document.createElement("div");
+  actionRow.style.cssText = "display: flex; gap: 6px; margin: 4px;";
+  [openButton, updateButton].forEach((button) => {
+    button.style.width = "auto";
+    button.style.flex = "0 0 auto";
+    button.style.padding = "0 12px";
+    actionRow.appendChild(button);
+  });
+
+  content.append(actionRow, status, entriesRow);
   section.append(head, content);
   host.appendChild(section);
   controlsObserver?.disconnect();
