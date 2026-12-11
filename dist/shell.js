@@ -6,7 +6,7 @@ const DEFAULT_MODULES = { performance: true };
 
 const ICONS = {
   performance: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 12h4l2.5-6 4 12 2.5-6h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>',
-  extensions: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5" /><rect x="13" y="4" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5" /><rect x="4" y="13" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5" /><rect x="13" y="13" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5" /></svg>',
+  stcc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5" /><rect x="13" y="4" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5" /><rect x="4" y="13" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5" /><rect x="13" y="13" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5" /></svg>',
 };
 const FALLBACK_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M19.4 15.1A8 8 0 0 1 8.9 4.6 8.2 8.2 0 1 0 19.4 15.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /></svg>';
 
@@ -397,7 +397,15 @@ async function createShell() {
 
   loadEntries();
   const savedModules = readStored(MODULES_KEY);
-  if (savedModules) state.enabled = { ...savedModules };
+  if (savedModules) {
+    // 1.0.0 早期把插件管理器叫 extensions，后来并入 STCC，这里做一次平滑迁移。
+    if (savedModules.extensions !== undefined && savedModules.stcc === undefined) {
+      savedModules.stcc = savedModules.extensions;
+      delete savedModules.extensions;
+      writeStored(MODULES_KEY, savedModules);
+    }
+    state.enabled = { ...savedModules };
+  }
   applyEntries();
   globalThis.__moonVaultApplyEntries = (entries) => applyEntries(entries);
 

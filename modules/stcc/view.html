@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    .stcc-counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+    .stcc-toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .stcc-search {
+      min-width: 0;
+      flex: 1;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--mv-line);
+      border-radius: 12px;
+      color: var(--mv-text);
+      background: var(--mv-soft);
+    }
+    .stcc-search::placeholder { color: var(--mv-faint); }
+
+    .stcc-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .stcc-chip {
+      padding: 6px 11px;
+      border: 1px solid var(--mv-line);
+      border-radius: 99px;
+      color: var(--mv-muted);
+      background: var(--mv-soft);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .stcc-chip.active { color: #1d1727; border-color: #d5c4fa; background: #cbb5f6; }
+
+    .stcc-list { margin-top: 4px; }
+    .stcc-row { padding: 11px 0; border-top: 1px solid var(--mv-line); }
+    .stcc-row:first-child { border-top: 0; }
+    .stcc-row-main { display: flex; align-items: center; gap: 10px; }
+    .stcc-row-copy { min-width: 0; flex: 1; cursor: pointer; }
+    .stcc-row-copy strong { display: block; font-size: 12px; font-weight: 550; }
+    .stcc-row-copy span { display: block; margin-top: 4px; overflow: hidden; color: var(--mv-faint); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .stcc-row.disabled .stcc-row-copy strong { color: var(--mv-muted); }
+    .stcc-row.error .stcc-row-copy strong { color: var(--mv-bad); }
+    .stcc-tag { display: inline-block; margin-right: 4px; padding: 1px 5px; border: 1px solid var(--mv-line); border-radius: 5px; color: var(--mv-muted); font-size: 9px; vertical-align: 1px; }
+    .stcc-tag.self { color: var(--mv-accent); }
+    .stcc-tag.dep { color: var(--mv-warn); }
+
+    .stcc-detail {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      color: var(--mv-muted);
+      background: var(--mv-soft);
+      font-size: 10px;
+      line-height: 1.7;
+      word-break: break-all;
+    }
+    .stcc-detail div + div { margin-top: 3px; }
+
+    .stcc-issues { margin: 4px 0 12px; }
+    .stcc-issue { display: flex; gap: 8px; padding: 8px 0; border-top: 1px solid var(--mv-line); font-size: 10px; line-height: 1.6; }
+    .stcc-issue:first-child { border-top: 0; }
+    .stcc-issue.error { color: var(--mv-bad); }
+    .stcc-issue.warn { color: var(--mv-warn); }
+    .stcc-issue.ok { color: var(--mv-good); }
+
+    .stcc-preview { margin-top: 12px; padding: 11px 12px; border-radius: 12px; background: var(--mv-soft); font-size: 10px; line-height: 1.7; color: var(--mv-muted); }
+    .stcc-preview ol { margin: 6px 0 0; padding-left: 18px; }
+    .stcc-preview li { padding: 2px 0; }
+
+    .stcc-backups { margin-top: 4px; }
+    .stcc-backup { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--mv-line); color: var(--mv-muted); font-size: 10px; }
+    .stcc-backup:first-child { border-top: 0; }
+    .stcc-backup span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stcc-backup button { flex: none; padding: 5px 9px; border: 1px solid var(--mv-line); border-radius: 8px; color: var(--mv-text); background: var(--mv-card); font-size: 10px; cursor: pointer; }
+    .stcc-empty { padding: 12px 0; color: var(--mv-muted); font-size: 11px; line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <div id="stccRoot">
+    <div class="mv-heading">
+      <p class="mv-kicker">SEARCH &amp; ORDER</p>
+      <h1>STCC · 插件管理器</h1>
+      <p>扫描已安装扩展，检查依赖与加载顺序，直接启停。改加载顺序、备份恢复需要服务端插件。</p>
+    </div>
+
+    <section class="mv-card">
+      <div class="mv-card-head"><h2>概览</h2><span class="mv-badge" id="serverBadge">检查中</span></div>
+      <div class="stcc-counts" id="counts"></div>
+      <p class="mv-button-note" id="serverNote">正在检测服务端插件…</p>
+    </section>
+
+    <div class="stcc-toolbar">
+      <input class="stcc-search" id="search" type="search" placeholder="搜索名称 / 目录 / 作者" />
+    </div>
+    <div class="stcc-filters" id="filters">
+      <button class="stcc-chip active" type="button" data-filter="all">全部</button>
+      <button class="stcc-chip" type="button" data-filter="enabled">已启用</button>
+      <button class="stcc-chip" type="button" data-filter="disabled">已停用</button>
+      <button class="stcc-chip" type="button" data-filter="deps">有依赖</button>
+      <button class="stcc-chip" type="button" data-filter="error">有异常</button>
+    </div>
+
+    <section class="mv-card">
+      <div class="mv-card-head"><h2>扩展列表</h2><span class="mv-badge" id="listBadge">读取中</span></div>
+      <div class="stcc-list" id="list"><div class="stcc-empty">正在读取扩展列表…</div></div>
+    </section>
+
+    <section class="mv-card">
+      <div class="mv-card-head"><h2>依赖与加载顺序</h2><span class="mv-badge" id="issueBadge">未检查</span></div>
+      <div class="stcc-issues" id="issues"></div>
+      <button class="mv-secondary mv-full" id="analyzeButton" type="button">检查依赖并生成建议顺序</button>
+      <div class="stcc-preview" id="preview" hidden></div>
+    </section>
+
+    <section class="mv-card">
+      <div class="mv-card-head"><h2>备份与恢复</h2><span class="mv-badge" id="backupBadge">—</span></div>
+      <div class="stcc-backups" id="backups"><div class="stcc-empty">改过 manifest 之后，这里会出现可恢复的备份。</div></div>
+    </section>
+
+    <button class="mv-secondary mv-full" id="exportButton" type="button" style="margin-bottom: 8px;">导出报告</button>
+    <p class="mv-button-note" id="footNote">启停走酒馆官方接口，会刷新页面；加载顺序只改 manifest 的 loading_order 字段，改动前自动备份。</p>
+  </div>
+</body>
+</html>
