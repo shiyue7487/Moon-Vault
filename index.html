@@ -31,6 +31,7 @@
     .mv-app button, .mv-app select, .mv-app input, .mv-report-sheet button, .mv-fab { font: inherit; }
     .mv-app button, .mv-report-sheet button, .mv-fab { color: inherit; }
     .mv-stage[hidden], .mv-fab[hidden], .mv-report-layer[hidden], .mv-progress[hidden] { display: none !important; }
+    #moon_vault_wand_container .moon-vault-external-entry { width: 100%; white-space: nowrap; }
 
     .mv-stage {
       position: fixed;
@@ -872,11 +873,11 @@
         elements.entryQuickReply.checked = state.entries.quickReply;
         elements.entryWand.checked = state.entries.wand;
       }
-      function makeExternalButton(className = "") {
+      function makeExternalButton(className = "", label = "月馆藏宝阁Moon Vault") {
         const button = document.createElement("button"); button.type = "button";
         button.className = `menu_button moon-vault-external-entry ${className}`.trim();
         button.dataset.moonVaultOpen = "true";
-        button.textContent = "月馆藏宝阁Moon Vault";
+        button.textContent = label;
         button.addEventListener("click", openPanel);
         return button;
       }
@@ -910,7 +911,7 @@
           holder.className = "extension_container";
           menu.appendChild(holder);
         }
-        if (!holder.querySelector(".moon-vault-external-entry")) holder.appendChild(makeExternalButton());
+        if (!holder.querySelector(".moon-vault-external-entry")) holder.appendChild(makeExternalButton("mv-wand-entry", "月馆藏宝阁"));
         return true;
       }
       function syncExternalEntries() {
