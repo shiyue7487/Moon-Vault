@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
-  <title>月馆藏宝阁Moon Vault · 酒馆卡顿自检</title>
+  <title>藏宝阁 · 模块目录</title>
   <style>
     :root {
       --mv-bg: #0c0d13;
@@ -30,7 +30,7 @@
     }
     .mv-app button, .mv-app select, .mv-app input, .mv-report-sheet button, .mv-fab { font: inherit; }
     .mv-app button, .mv-report-sheet button, .mv-fab { color: inherit; }
-    .mv-stage[hidden], .mv-fab[hidden], .mv-report-layer[hidden], .mv-progress[hidden] { display: none !important; }
+    .mv-stage[hidden], .mv-fab[hidden], .mv-report-layer[hidden], .mv-progress[hidden], .mv-content[hidden], .mv-icon-button[hidden] { display: none !important; }
 
     .mv-stage {
       position: fixed;
@@ -85,7 +85,7 @@
     }
     .mv-brand { min-width: 0; flex: 1; }
     .mv-brand strong { display: block; font-size: 14px; font-weight: 650; letter-spacing: 0.02em; }
-    .mv-brand span { display: block; margin-top: 3px; color: var(--mv-muted); font-size: 10px; }
+    .mv-brand span { display: block; margin-top: 3px; overflow: hidden; color: var(--mv-muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 
     .mv-icon-button {
       display: grid;
@@ -146,41 +146,6 @@
     .mv-badge.bad { color: var(--mv-bad); }
     .mv-badge.running::before { animation: mv-pulse 1.2s ease infinite; }
 
-    .mv-score-row { display: flex; align-items: center; gap: 17px; margin-top: 17px; }
-    .mv-score-ring {
-      --mv-angle: 0deg;
-      position: relative;
-      display: grid;
-      width: 92px;
-      height: 92px;
-      flex: none;
-      place-items: center;
-      border-radius: 50%;
-      background: conic-gradient(var(--mv-ring, var(--mv-accent)) var(--mv-angle), var(--mv-soft) 0);
-    }
-    .mv-score-ring::before { position: absolute; inset: 6px; border-radius: 50%; background: var(--mv-card); content: ""; }
-    .mv-score-content { position: relative; text-align: center; }
-    .mv-score-number { font-size: 29px; line-height: 1; font-variant-numeric: tabular-nums; }
-    .mv-score-unit { margin-top: 5px; color: var(--mv-faint); font-size: 8px; }
-    .mv-score-copy { min-width: 0; }
-    .mv-score-copy strong { display: block; font-size: 14px; font-weight: 550; }
-    .mv-score-copy p { margin: 6px 0 0; color: var(--mv-muted); font-size: 11px; line-height: 1.55; }
-
-    .mv-progress { height: 3px; margin-top: 15px; overflow: hidden; border-radius: 3px; background: var(--mv-soft); }
-    .mv-progress > div { width: 0; height: 100%; background: var(--mv-accent); transition: width 150ms linear; }
-
-    .mv-controls { display: flex; gap: 9px; margin-top: 14px; }
-    .mv-select {
-      width: 91px;
-      height: 42px;
-      padding: 0 10px;
-      border: 1px solid var(--mv-line);
-      border-radius: 12px;
-      color: var(--mv-muted);
-      background: var(--mv-soft);
-      cursor: pointer;
-    }
-    .mv-select:disabled { opacity: 0.45; }
     .mv-primary, .mv-secondary {
       min-height: 42px;
       border-radius: 12px;
@@ -195,23 +160,23 @@
     .mv-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
     .mv-full { width: 100%; }
     .mv-button-note { margin: 9px 0 0; color: var(--mv-faint); font-size: 10px; line-height: 1.5; }
+    .mv-select {
+      width: 91px;
+      height: 42px;
+      padding: 0 10px;
+      border: 1px solid var(--mv-line);
+      border-radius: 12px;
+      color: var(--mv-muted);
+      background: var(--mv-soft);
+      cursor: pointer;
+    }
+    .mv-select:disabled { opacity: 0.45; }
 
-    .mv-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
-    .mv-metric { padding: 12px; border-radius: 13px; background: var(--mv-soft); }
-    .mv-metric-label { color: var(--mv-muted); font-size: 10px; }
-    .mv-metric-value { margin-top: 8px; font-size: 21px; font-variant-numeric: tabular-nums; }
-    .mv-metric-value small { margin-left: 3px; color: var(--mv-faint); font-size: 9px; }
-    .mv-metric-note { margin-top: 5px; overflow: hidden; color: var(--mv-faint); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-
-    .mv-timing-list { margin-top: 9px; }
     .mv-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--mv-line); font-size: 11px; }
     .mv-row:first-child { border-top: 0; }
     .mv-row > span:first-child { color: var(--mv-muted); }
     .mv-row > span:last-child { max-width: 62%; text-align: right; font-variant-numeric: tabular-nums; }
     .mv-subnote { margin: 8px 0 12px; color: var(--mv-faint); font-size: 10px; line-height: 1.6; }
-
-    .mv-report-summary { margin: 10px 0 13px; padding: 11px 12px; border-radius: 12px; color: var(--mv-muted); background: var(--mv-soft); font-size: 11px; line-height: 1.65; }
-    .mv-report-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .mv-details { margin-bottom: 12px; overflow: hidden; border: 1px solid var(--mv-line); border-radius: 16px; background: var(--mv-card); }
     .mv-details summary { padding: 15px; font-size: 12px; font-weight: 550; cursor: pointer; list-style: none; }
@@ -220,26 +185,47 @@
     .mv-details[open] summary::after { content: "−"; }
     .mv-details-body { padding: 0 15px 15px; }
 
-    .mv-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--mv-line); }
-    .mv-switch-row:first-child { border-top: 0; }
-    .mv-switch-copy strong { display: block; font-size: 12px; font-weight: 500; }
-    .mv-switch-copy span { display: block; margin-top: 4px; color: var(--mv-faint); font-size: 10px; }
-    .mv-switch { position: relative; width: 40px; height: 23px; flex: none; }
+    .mv-switch { position: relative; width: 40px; height: 23px; flex: none; display: block; }
     .mv-switch input { position: absolute; opacity: 0; }
     .mv-switch-track { position: absolute; inset: 0; border-radius: 99px; background: var(--mv-soft); cursor: pointer; transition: background 150ms ease; }
     .mv-switch-track::after { position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: var(--mv-muted); transition: transform 150ms ease; content: ""; }
     .mv-switch input:checked + .mv-switch-track { background: var(--mv-accent-dark); }
     .mv-switch input:checked + .mv-switch-track::after { background: var(--mv-accent); transform: translateX(17px); }
     .mv-switch input:focus-visible + .mv-switch-track { outline: 2px solid var(--mv-accent); outline-offset: 2px; }
-    .mv-entry-note { margin: 10px 0 0; color: var(--mv-faint); font-size: 10px; line-height: 1.6; }
 
-    .mv-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-    .mv-detail-item { padding: 10px 0; border-top: 1px solid var(--mv-line); }
-    .mv-detail-item span { display: block; color: var(--mv-faint); font-size: 9px; }
-    .mv-detail-item strong { display: block; margin-top: 5px; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
-    .mv-advice { margin: 12px 0 0; padding: 0; list-style: none; }
-    .mv-advice li { position: relative; margin-top: 9px; padding-left: 13px; color: var(--mv-muted); font-size: 10px; line-height: 1.65; }
-    .mv-advice li::before { position: absolute; top: 7px; left: 0; width: 4px; height: 4px; border-radius: 50%; background: var(--mv-accent); content: ""; }
+    .mv-module-list { display: grid; gap: 10px; }
+    .mv-module-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--mv-line);
+      border-radius: 17px;
+      background: var(--mv-card);
+      cursor: pointer;
+      transition: border-color 150ms ease;
+    }
+    .mv-module-card:hover { border-color: rgba(199, 178, 247, 0.3); }
+    .mv-module-card:focus-visible { outline: 2px solid var(--mv-accent); outline-offset: 2px; }
+    .mv-module-card.off { opacity: 0.66; }
+    .mv-module-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: none;
+      place-items: center;
+      border: 1px solid rgba(199, 178, 247, 0.22);
+      border-radius: 12px;
+      color: var(--mv-accent);
+      background: var(--mv-accent-dark);
+    }
+    .mv-module-copy { min-width: 0; flex: 1; }
+    .mv-module-copy strong { display: block; font-size: 13px; font-weight: 600; }
+    .mv-module-copy span { display: block; margin-top: 4px; color: var(--mv-muted); font-size: 10px; line-height: 1.55; }
+    .mv-module-tail { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; flex: none; }
+    .mv-module-state { color: var(--mv-faint); font-size: 9px; }
+    .mv-module-state.on { color: var(--mv-good); }
+    .mv-module-empty, .mv-module-loading { padding: 18px 4px; color: var(--mv-muted); font-size: 11px; line-height: 1.7; }
 
     .mv-fab {
       position: fixed;
@@ -259,26 +245,6 @@
       cursor: pointer;
     }
     .mv-fab.testing::after { position: absolute; top: 1px; right: 1px; width: 9px; height: 9px; border: 2px solid #24202f; border-radius: 50%; background: var(--mv-warn); content: ""; }
-
-    .mv-report-layer {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      z-index: 10010;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      background: rgba(5, 5, 9, 0.74);
-    }
-    .mv-report-sheet { display: flex; width: min(100%, 430px); max-height: 86dvh; flex-direction: column; padding: 17px 15px calc(15px + env(safe-area-inset-bottom)); border: 1px solid var(--mv-line); border-radius: 22px 22px 0 0; background: var(--mv-panel); }
-    .mv-report-sheet header { display: flex; align-items: center; justify-content: space-between; }
-    .mv-report-sheet h2 { margin: 0; font-size: 15px; }
-    .mv-report-tabs { display: flex; gap: 8px; margin-top: 12px; }
-    .mv-report-tab { flex: 1; min-height: 34px; border: 1px solid var(--mv-line); border-radius: 10px; color: var(--mv-muted); background: var(--mv-soft); font-size: 12px; cursor: pointer; }
-    .mv-report-tab.active { color: #1d1727; border-color: #d5c4fa; background: #cbb5f6; }
-    .mv-report-preview { min-height: 160px; margin: 14px 0; overflow: auto; padding: 13px; border-radius: 12px; color: var(--mv-muted); background: var(--mv-card); font: 11px/1.75 "SFMono-Regular", Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
 
     .mv-toast { position: fixed; top: calc(100vh - 64px - env(safe-area-inset-bottom)); top: calc(100dvh - 64px - env(safe-area-inset-bottom)); left: 50%; z-index: 10020; max-width: calc(100% - 32px); padding: 10px 14px; border: 1px solid var(--mv-line); border-radius: 11px; color: var(--mv-text); background: #292a36; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35); font-size: 11px; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: 160ms ease; }
     .mv-toast.visible { opacity: 1; transform: translate(-50%, 0); }
@@ -301,709 +267,38 @@
 </head>
 <body>
   <div id="moon-vault-root">
-  <button class="mv-fab" id="mvFab" type="button" aria-label="打开 月馆藏宝阁Moon Vault" title="打开 月馆藏宝阁Moon Vault">
-    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.4 15.1A8 8 0 0 1 8.9 4.6 8.2 8.2 0 1 0 19.4 15.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="m17.3 4 .6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6Z" fill="currentColor" /></svg>
-  </button>
+    <button class="mv-fab" id="mvFab" type="button" aria-label="打开藏宝阁" title="打开藏宝阁">
+      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.4 15.1A8 8 0 0 1 8.9 4.6 8.2 8.2 0 1 0 19.4 15.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="m17.3 4 .6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6Z" fill="currentColor" /></svg>
+    </button>
 
-  <div class="mv-stage" id="mvStage">
-    <section class="mv-app" id="mvApp" aria-label="月馆藏宝阁Moon Vault 月馆藏宝箱">
-      <header class="mv-appbar">
-        <div class="mv-logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M19.4 15.1A8 8 0 0 1 8.9 4.6 8.2 8.2 0 1 0 19.4 15.1Z" stroke="currentColor" stroke-width="1.4" /></svg></div>
-        <div class="mv-brand"><strong>月馆藏宝阁Moon Vault</strong><span>性能自检</span></div>
-        <button class="mv-icon-button" id="mvClose" type="button" aria-label="收起面板" title="收起面板"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg></button>
-      </header>
+    <div class="mv-stage" id="mvStage">
+      <section class="mv-app" id="mvApp" aria-label="藏宝阁">
+        <header class="mv-appbar">
+          <button class="mv-icon-button" id="mvBack" type="button" hidden aria-label="返回目录" title="返回目录">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <div class="mv-logo" id="mvLogo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M19.4 15.1A8 8 0 0 1 8.9 4.6 8.2 8.2 0 1 0 19.4 15.1Z" stroke="currentColor" stroke-width="1.4" /></svg></div>
+          <div class="mv-brand"><strong>藏宝阁</strong><span id="mvSubtitle">模块目录</span></div>
+          <button class="mv-icon-button" id="mvClose" type="button" aria-label="收起面板" title="收起面板"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg></button>
+        </header>
 
-      <main class="mv-content">
-        <div class="mv-heading">
-          <p class="mv-kicker">PERFORMANCE CHECK</p>
-          <h1>酒馆卡顿自检</h1>
-          <p>检查运行流畅度、酒馆启动和角色卡打开耗时，结果只保存在当前浏览器。</p>
-        </div>
-
-        <section class="mv-card" aria-live="polite">
-          <div class="mv-card-head"><h2>运行流畅度</h2><span class="mv-badge" id="statusBadge">等待检测</span></div>
-          <div class="mv-score-row">
-            <div class="mv-score-ring" id="scoreRing"><div class="mv-score-content"><div class="mv-score-number" id="score">—</div><div class="mv-score-unit">评分 / 100</div></div></div>
-            <div class="mv-score-copy"><strong id="scoreCaption">准备好后开始检测</strong><p>检测时可收起面板，像平时一样滚动和操作酒馆。</p></div>
+        <main class="mv-content" id="mvCatalogView">
+          <div class="mv-heading">
+            <p class="mv-kicker">MOON VAULT</p>
+            <h1>模块目录</h1>
+            <p>按需要启用模块。未启用的模块不会加载代码，也不占用运行性能。</p>
           </div>
-          <div class="mv-progress" id="progressTrack" hidden><div id="progressBar"></div></div>
-          <div class="mv-controls">
-            <select class="mv-select" id="duration" aria-label="检测时长"><option value="10000">10 秒</option><option value="20000">20 秒</option><option value="30000">30 秒</option></select>
-            <button class="mv-primary" id="startButton" type="button"><span id="buttonText">开始自检</span></button>
-          </div>
-          <div class="mv-metrics">
-            <div class="mv-metric"><div class="mv-metric-label">平均帧率</div><div class="mv-metric-value"><span id="fpsValue">—</span><small>FPS</small></div><div class="mv-metric-note" id="fpsNote">动画帧间隔</div></div>
-            <div class="mv-metric"><div class="mv-metric-label">长任务</div><div class="mv-metric-value"><span id="taskValue">—</span><small>次</small></div><div class="mv-metric-note" id="taskNote">超过 50 ms</div></div>
-            <div class="mv-metric"><div class="mv-metric-label">主线程延迟</div><div class="mv-metric-value"><span id="delayValue">—</span><small>ms</small></div><div class="mv-metric-note" id="delayNote">平均响应延迟</div></div>
-            <div class="mv-metric"><div class="mv-metric-label">页面节点</div><div class="mv-metric-value"><span id="domValue">—</span><small>个</small></div><div class="mv-metric-note" id="domNote">当前页面 DOM</div></div>
-          </div>
-        </section>
+          <div class="mv-module-list" id="mvModuleList"><div class="mv-module-loading">正在读取模块…</div></div>
+          <p class="mv-button-note" id="mvCatalogNote">模块随扩展一起放在本地，启用后才会加载。更多模块开发中。</p>
+        </main>
 
-        <section class="mv-card">
-          <div class="mv-card-head"><h2>启动与开卡</h2><span class="mv-badge" id="cardBadge">自动读取</span></div>
-          <div class="mv-timing-list">
-            <div class="mv-row"><span>酒馆启动</span><span id="startupInfo">读取中</span></div>
-            <div class="mv-row"><span>页面 DOM 就绪</span><span id="domReadyInfo">—</span></div>
-            <div class="mv-row"><span>最近一次开卡</span><span id="cardOpenInfo">尚未记录</span></div>
-          </div>
-          <p class="mv-subnote" id="timingNote">启动耗时优先采用酒馆 APP_READY 事件；未捕获时显示页面 load 耗时。</p>
-          <button class="mv-secondary mv-full" id="cardTimingButton" type="button">记录下一次开卡</button>
-          <p class="mv-button-note">点击后会收起面板，再点击一张角色卡。聊天切换完成时自动停止计时。</p>
-          <button class="mv-primary mv-full" id="startupTestButton" type="button" style="margin-top: 10px;">开始启动检测</button>
-          <p class="mv-button-note">点击后酒馆会自动刷新，刷新完成自动弹出启动耗时和各扩展加载明细，无需手动操作。</p>
-        </section>
+        <main class="mv-content" id="mvModuleView" hidden>
+          <div id="mvModuleHost"></div>
+        </main>
+      </section>
+    </div>
 
-        <section class="mv-card">
-          <div class="mv-card-head"><h2>检测报告</h2></div>
-          <div class="mv-report-summary" id="reportSummary">报告会汇总启动、开卡和流畅度数据。尚未进行流畅度自检也可以查看。</div>
-          <div class="mv-report-actions"><button class="mv-secondary" id="viewReportButton" type="button">查看报告</button><button class="mv-secondary" id="downloadButton" type="button">下载 .txt</button></div>
-        </section>
-
-        <details class="mv-details">
-          <summary>详细指标与建议</summary>
-          <div class="mv-details-body">
-            <div class="mv-detail-grid">
-              <div class="mv-detail-item"><span>95% 帧间隔</span><strong id="p95Detail">—</strong></div>
-              <div class="mv-detail-item"><span>最长帧</span><strong id="maxFrameDetail">—</strong></div>
-              <div class="mv-detail-item"><span>长任务总阻塞</span><strong id="blockingDetail">—</strong></div>
-              <div class="mv-detail-item"><span>最长主线程任务</span><strong id="maxTaskDetail">—</strong></div>
-              <div class="mv-detail-item"><span>超过 50 ms 的帧</span><strong id="slowFrameDetail">—</strong></div>
-              <div class="mv-detail-item"><span>实际采样时长</span><strong id="durationDetail">—</strong></div>
-            </div>
-            <ul class="mv-advice" id="adviceList"><li>完成一次流畅度自检后生成建议。</li><li>启动和开卡耗时独立记录，不计入流畅度评分。</li></ul>
-          </div>
-        </details>
-
-        <details class="mv-details">
-          <summary>运行环境</summary>
-          <div class="mv-details-body">
-            <div class="mv-row"><span>浏览器</span><span id="browserInfo">读取中</span></div>
-            <div class="mv-row"><span>逻辑处理器</span><span id="cpuInfo">—</span></div>
-            <div class="mv-row"><span>聊天楼层</span><span id="messageInfo">0 层</span></div>
-            <div class="mv-row"><span>JS 堆内存</span><span id="memoryInfo">—</span></div>
-            <div class="mv-row"><span>长任务监测</span><span id="longtaskInfo">—</span></div>
-          </div>
-        </details>
-      </main>
-    </section>
+    <div class="mv-toast" id="mvToast" role="status"></div>
   </div>
-
-  <div class="mv-report-layer" id="reportLayer" hidden>
-    <section class="mv-report-sheet" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
-      <header><h2 id="reportTitle">月馆藏宝阁Moon Vault 检测报告</h2><button class="mv-icon-button" id="closeReportButton" type="button" aria-label="关闭报告">×</button></header>
-      <div class="mv-report-tabs"><button class="mv-report-tab active" id="reportTabUser" type="button">给用户看</button><button class="mv-report-tab" id="reportTabAi" type="button">给 AI 看</button></div>
-      <pre class="mv-report-preview" id="reportPreview"></pre>
-      <button class="mv-primary mv-full" id="copyButton" type="button">复制当前报告</button>
-    </section>
-  </div>
-  <div class="mv-toast" id="toast" role="status"></div>
-  </div>
-
-  <script>
-    (() => {
-      "use strict";
-
-      const root = document.getElementById("moon-vault-root");
-      const byId = (id) => root.querySelector(`#${id}`);
-      const elements = {
-        stage: byId("mvStage"), fab: byId("mvFab"), close: byId("mvClose"),
-        duration: byId("duration"), startButton: byId("startButton"), buttonText: byId("buttonText"),
-        statusBadge: byId("statusBadge"), score: byId("score"), scoreRing: byId("scoreRing"), scoreCaption: byId("scoreCaption"),
-        progressTrack: byId("progressTrack"), progressBar: byId("progressBar"),
-        fpsValue: byId("fpsValue"), fpsNote: byId("fpsNote"), taskValue: byId("taskValue"), taskNote: byId("taskNote"),
-        delayValue: byId("delayValue"), delayNote: byId("delayNote"), domValue: byId("domValue"), domNote: byId("domNote"),
-        startupInfo: byId("startupInfo"), domReadyInfo: byId("domReadyInfo"), cardOpenInfo: byId("cardOpenInfo"),
-        cardBadge: byId("cardBadge"), cardTimingButton: byId("cardTimingButton"), timingNote: byId("timingNote"),
-        reportSummary: byId("reportSummary"), viewReportButton: byId("viewReportButton"), downloadButton: byId("downloadButton"),
-        reportLayer: byId("reportLayer"), reportPreview: byId("reportPreview"), closeReportButton: byId("closeReportButton"), copyButton: byId("copyButton"),
-        startupTestButton: byId("startupTestButton"), reportTabUser: byId("reportTabUser"), reportTabAi: byId("reportTabAi"),
-        p95Detail: byId("p95Detail"), maxFrameDetail: byId("maxFrameDetail"), blockingDetail: byId("blockingDetail"),
-        maxTaskDetail: byId("maxTaskDetail"), slowFrameDetail: byId("slowFrameDetail"), durationDetail: byId("durationDetail"), adviceList: byId("adviceList"),
-        browserInfo: byId("browserInfo"), cpuInfo: byId("cpuInfo"), messageInfo: byId("messageInfo"), memoryInfo: byId("memoryInfo"), longtaskInfo: byId("longtaskInfo"), toast: byId("toast")
-      };
-
-      const supportsLongTasks = "PerformanceObserver" in window && PerformanceObserver.supportedEntryTypes?.includes("longtask");
-      const numberFormat = new Intl.NumberFormat("zh-CN");
-      const STORAGE_KEY = "moon-vault.entries.v1";
-      const state = {
-        running: false, duration: 10000, elapsed: 0, lastFrame: null, lastPaint: 0, lastLagTick: 0,
-        frames: [], longTasks: [], delays: [], rafId: 0, lagTimer: 0, observer: null, report: null,
-        domCount: 0, messageCount: 0,
-        startup: { domReady: null, loaded: null, appReady: globalThis.__moonVaultAppReady ?? null },
-        card: { armed: false, active: false, startedAt: 0, name: "", signature: "", timeout: 0, debounce: 0, observer: null, lastResult: null },
-        entries: { fab: true, quickReply: false, wand: false },
-        tavernEvents: null, reportTab: "user"
-      };
-
-      function formatDuration(milliseconds) {
-        if (milliseconds === null || !Number.isFinite(milliseconds)) return "—";
-        return milliseconds < 1000 ? `${milliseconds.toFixed(0)} ms` : `${(milliseconds / 1000).toFixed(2)} 秒`;
-      }
-      function getBrowser() {
-        const ua = navigator.userAgent;
-        if (/Edg\/([\d.]+)/.test(ua)) return `Edge ${ua.match(/Edg\/([\d.]+)/)[1].split(".")[0]}`;
-        if (/Firefox\/([\d.]+)/.test(ua)) return `Firefox ${ua.match(/Firefox\/([\d.]+)/)[1].split(".")[0]}`;
-        if (/Chrome\/([\d.]+)/.test(ua)) return `Chrome ${ua.match(/Chrome\/([\d.]+)/)[1].split(".")[0]}`;
-        if (/Safari\//.test(ua)) return "Safari";
-        return "未知浏览器";
-      }
-      function getMemory() {
-        if (!performance.memory) return null;
-        return { used: performance.memory.usedJSHeapSize / 1048576, limit: performance.memory.jsHeapSizeLimit / 1048576 };
-      }
-      function average(values) { return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0; }
-      function percentile(values, ratio) {
-        if (!values.length) return 0;
-        const sorted = [...values].sort((a, b) => a - b);
-        return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * ratio))];
-      }
-      function getChatSignature() {
-        const chat = document.getElementById("chat");
-        if (!chat) return "";
-        const messages = chat.querySelectorAll(".mes");
-        const last = messages[messages.length - 1];
-        return `${messages.length}:${last?.getAttribute("mesid") || ""}:${last?.textContent?.length || 0}`;
-      }
-
-      function readNavigationTiming() {
-        const navigation = performance.getEntriesByType("navigation")[0];
-        if (!navigation) return;
-        if (navigation.domContentLoadedEventEnd > 0) state.startup.domReady = navigation.domContentLoadedEventEnd;
-        if (navigation.loadEventEnd > 0) state.startup.loaded = navigation.loadEventEnd;
-        updateStartupUI();
-      }
-      function updateStartupUI() {
-        const startup = state.startup;
-        elements.domReadyInfo.textContent = formatDuration(startup.domReady);
-        if (startup.appReady !== null) {
-          elements.startupInfo.textContent = formatDuration(startup.appReady);
-          elements.timingNote.textContent = "酒馆启动采用 APP_READY 事件；开卡耗时从点击角色卡计算到 CHAT_CHANGED。";
-        } else if (startup.loaded !== null) {
-          elements.startupInfo.textContent = `${formatDuration(startup.loaded)}（load）`;
-          elements.timingNote.textContent = "本次未捕获 APP_READY，启动栏暂用页面 load 耗时，不代表所有扩展均已初始化。";
-        } else {
-          elements.startupInfo.textContent = "等待页面加载";
-        }
-        updateReportSummary();
-      }
-
-      async function connectTavernEvents() {
-        if (location.protocol === "file:") {
-          elements.timingNote.textContent = "独立预览只能读取页面启动时间；放入酒馆后可捕获 APP_READY 和开卡耗时。";
-          return;
-        }
-        try {
-          const tavern = await import("/script.js");
-          state.tavernEvents = tavern;
-          tavern.eventSource.on(tavern.event_types.APP_READY, () => {
-            if (state.startup.appReady === null) {
-              state.startup.appReady = performance.now();
-              updateStartupUI();
-            }
-          });
-          tavern.eventSource.on(tavern.event_types.CHAT_CHANGED, () => {
-            if (state.card.active) finishCardTiming("CHAT_CHANGED");
-          });
-        } catch {
-          elements.timingNote.textContent = "当前页面未连接到酒馆事件；启动栏使用导航计时，开卡将尝试通过聊天 DOM 变化估算。";
-        }
-      }
-
-      function refreshEnvironment() {
-        const memory = getMemory();
-        state.domCount = document.querySelectorAll("*").length;
-        state.messageCount = document.querySelectorAll("#chat .mes").length;
-        elements.browserInfo.textContent = getBrowser();
-        elements.cpuInfo.textContent = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} 线程` : "未提供";
-        elements.messageInfo.textContent = `${numberFormat.format(state.messageCount)} 层`;
-        elements.memoryInfo.textContent = memory ? `${memory.used.toFixed(0)} / ${memory.limit.toFixed(0)} MB` : "浏览器未提供";
-        elements.longtaskInfo.textContent = supportsLongTasks ? "支持" : "不支持";
-      }
-
-      function getMetrics() {
-        const meanFrame = average(state.frames);
-        const totalBlocking = state.longTasks.reduce((sum, task) => sum + task.duration, 0);
-        return {
-          fps: meanFrame ? 1000 / meanFrame : 0, p95: percentile(state.frames, 0.95),
-          maxFrame: state.frames.length ? Math.max(...state.frames) : 0,
-          slowFrames: state.frames.filter((frame) => frame > 50).length, frameCount: state.frames.length,
-          taskCount: state.longTasks.length, totalBlocking,
-          maxTask: state.longTasks.length ? Math.max(...state.longTasks.map((task) => task.duration)) : 0,
-          averageDelay: average(state.delays), maxDelay: state.delays.length ? Math.max(...state.delays) : 0,
-          domCount: state.domCount, messageCount: state.messageCount, elapsed: state.elapsed, memory: getMemory()
-        };
-      }
-      function setBadge(text, type = "") {
-        elements.statusBadge.textContent = text;
-        elements.statusBadge.className = `mv-badge ${type}`.trim();
-      }
-      function updateLiveMetrics() {
-        const metrics = getMetrics();
-        elements.fpsValue.textContent = metrics.fps ? metrics.fps.toFixed(0) : "—";
-        elements.fpsNote.textContent = metrics.p95 ? `95% ${metrics.p95.toFixed(1)} ms` : "正在采集";
-        elements.taskValue.textContent = supportsLongTasks ? metrics.taskCount : "—";
-        elements.taskNote.textContent = supportsLongTasks ? `阻塞 ${metrics.totalBlocking.toFixed(0)} ms` : "浏览器不支持";
-        elements.delayValue.textContent = metrics.averageDelay.toFixed(1);
-        elements.delayNote.textContent = `峰值 ${metrics.maxDelay.toFixed(0)} ms`;
-        elements.domValue.textContent = numberFormat.format(metrics.domCount);
-        elements.domNote.textContent = metrics.messageCount ? `聊天 ${metrics.messageCount} 层` : "未检测到聊天";
-        elements.scoreCaption.textContent = `采样中 ${(state.elapsed / 1000).toFixed(1)} / ${state.duration / 1000} 秒`;
-        elements.progressBar.style.width = `${Math.min(100, state.elapsed / state.duration * 100)}%`;
-      }
-      function tick(now) {
-        if (!state.running) return;
-        if (state.lastFrame !== null) {
-          const delta = now - state.lastFrame;
-          if (delta > 0) { state.frames.push(delta); state.elapsed += delta; }
-        }
-        state.lastFrame = now;
-        if (now - state.lastPaint > 150) { updateLiveMetrics(); state.lastPaint = now; }
-        if (state.elapsed >= state.duration) { finishTest(); return; }
-        state.rafId = requestAnimationFrame(tick);
-      }
-      function startTest() {
-        state.running = true;
-        state.duration = Number(elements.duration.value);
-        state.elapsed = 0; state.lastFrame = null; state.lastPaint = 0; state.lastLagTick = performance.now();
-        state.frames = []; state.longTasks = []; state.delays = []; state.report = null;
-        refreshEnvironment();
-        elements.duration.disabled = true;
-        elements.startButton.classList.add("testing");
-        elements.fab.classList.add("testing");
-        elements.buttonText.textContent = "取消检测";
-        elements.progressTrack.hidden = false;
-        elements.progressBar.style.width = "0%";
-        elements.score.textContent = "…";
-        elements.scoreRing.style.setProperty("--mv-angle", "360deg");
-        elements.scoreRing.style.setProperty("--mv-ring", "#c7b2f7");
-        setBadge("正在检测", "running");
-        if (supportsLongTasks) {
-          state.observer = new PerformanceObserver((list) => {
-            if (!state.running || document.hidden) return;
-            state.longTasks.push(...list.getEntries().map((entry) => ({ duration: entry.duration })));
-          });
-          state.observer.observe({ type: "longtask", buffered: false });
-        }
-        state.lagTimer = window.setInterval(() => {
-          const now = performance.now();
-          if (!document.hidden) state.delays.push(Math.max(0, now - state.lastLagTick - 100));
-          state.lastLagTick = now;
-        }, 100);
-        state.rafId = requestAnimationFrame(tick);
-        updateReportSummary();
-      }
-      function stopSamplers() {
-        cancelAnimationFrame(state.rafId); clearInterval(state.lagTimer); state.observer?.disconnect(); state.observer = null;
-      }
-      function resetControls() {
-        elements.duration.disabled = false;
-        elements.startButton.classList.remove("testing");
-        elements.fab.classList.remove("testing");
-        elements.buttonText.textContent = "重新自检";
-      }
-      function calculateScore(metrics) {
-        let score = 100;
-        if (metrics.fps < 55) score -= Math.min(30, (55 - metrics.fps) * 1.5);
-        if (metrics.p95 > 34) score -= Math.min(20, (metrics.p95 - 34) / 3);
-        if (metrics.totalBlocking > 0) {
-          const ratio = metrics.elapsed ? metrics.totalBlocking / metrics.elapsed * 100 : 0;
-          score -= Math.min(25, ratio * 1.2 + metrics.taskCount * 0.4);
-        }
-        if (metrics.maxDelay > 50) score -= Math.min(15, (metrics.maxDelay - 50) / 20);
-        if (metrics.domCount > 10000) score -= Math.min(10, (metrics.domCount - 10000) / 3000);
-        return Math.max(0, Math.min(100, Math.round(score)));
-      }
-      function buildTimingAdvice() {
-        const advice = [];
-        const startup = state.startup.appReady ?? state.startup.loaded;
-        if (startup > 10000) advice.push(`酒馆启动耗时为 ${formatDuration(startup)}，建议对比安全模式或减少启动时运行的扩展后复测。`);
-        if (state.card.lastResult?.duration > 3000) advice.push(`最近开卡耗时为 ${formatDuration(state.card.lastResult.duration)}，建议检查该角色卡的聊天楼层、世界书和开卡自动执行脚本。`);
-        return advice;
-      }
-      function buildAdvice(metrics) {
-        const advice = buildTimingAdvice();
-        if (metrics.fps < 50 || metrics.p95 > 50) advice.push("帧间隔波动明显，建议检查楼层动画、大面积阴影或持续运行的页面脚本。");
-        if (metrics.taskCount > 0) advice.push(`捕获到 ${metrics.taskCount} 次长任务，累计阻塞 ${metrics.totalBlocking.toFixed(0)} ms，可逐个停用第三方扩展后复测。`);
-        if (metrics.maxDelay > 100) advice.push(`主线程峰值延迟为 ${metrics.maxDelay.toFixed(0)} ms，存在脚本或渲染集中占用主线程的情况。`);
-        if (metrics.messageCount > 150) advice.push(`当前已加载 ${metrics.messageCount} 个聊天楼层，建议减少同时渲染的旧楼层后复测。`);
-        if (metrics.domCount > 12000) advice.push(`页面共有 ${numberFormat.format(metrics.domCount)} 个 DOM 节点，建议检查长聊天、内嵌页面及重复渲染的扩展界面。`);
-        if (metrics.memory && metrics.memory.used / metrics.memory.limit > 0.8) advice.push("JS 堆内存占用已超过当前上限的 80%，建议刷新页面并检查重复定时器或未释放的元素。");
-        if (!advice.length) {
-          advice.push("本次未发现明显异常，当前样本下运行状态良好。");
-          advice.push("若仍能感到卡顿，可在生成回复或快速滚动聊天时再测一次。");
-        }
-        return advice;
-      }
-      function finishTest() {
-        state.running = false; stopSamplers(); refreshEnvironment();
-        const metrics = getMetrics();
-        if (!metrics.frameCount) { cancelTest("未采集到有效样本，请保持页面可见"); return; }
-        const score = calculateScore(metrics);
-        const level = score >= 85 ? { text: "运行流畅", type: "good", color: "#8bd8c2" } : score >= 65 ? { text: "轻微卡顿", type: "warn", color: "#e9bf7a" } : { text: "卡顿明显", type: "bad", color: "#ef949c" };
-        const advice = buildAdvice(metrics);
-        state.report = { ...metrics, score, level: level.text, browser: getBrowser(), createdAt: new Date().toLocaleString("zh-CN") };
-        elements.score.textContent = score;
-        elements.scoreRing.style.setProperty("--mv-angle", `${score * 3.6}deg`);
-        elements.scoreRing.style.setProperty("--mv-ring", level.color);
-        elements.scoreCaption.textContent = level.text;
-        elements.progressBar.style.width = "100%";
-        setBadge(level.text, level.type);
-        elements.p95Detail.textContent = `${metrics.p95.toFixed(1)} ms`;
-        elements.maxFrameDetail.textContent = `${metrics.maxFrame.toFixed(1)} ms`;
-        elements.blockingDetail.textContent = supportsLongTasks ? `${metrics.totalBlocking.toFixed(0)} ms` : "不支持";
-        elements.maxTaskDetail.textContent = supportsLongTasks ? `${metrics.maxTask.toFixed(0)} ms` : "不支持";
-        elements.slowFrameDetail.textContent = `${metrics.slowFrames} / ${metrics.frameCount} 帧`;
-        elements.durationDetail.textContent = `${(metrics.elapsed / 1000).toFixed(1)} 秒`;
-        elements.adviceList.replaceChildren(...advice.map((text) => { const li = document.createElement("li"); li.textContent = text; return li; }));
-        updateLiveMetrics(); elements.scoreCaption.textContent = level.text;
-        resetControls(); updateReportSummary(); showToast("自检完成，检测报告已更新");
-      }
-      function cancelTest(message = "已取消本次检测") {
-        state.running = false; stopSamplers(); resetControls();
-        elements.buttonText.textContent = "开始自检";
-        elements.score.textContent = "—";
-        elements.scoreRing.style.setProperty("--mv-angle", "0deg");
-        elements.scoreCaption.textContent = message;
-        elements.progressTrack.hidden = true;
-        setBadge("等待检测");
-        ["fpsValue", "taskValue", "delayValue", "domValue"].forEach((key) => { elements[key].textContent = "—"; });
-        elements.fpsNote.textContent = "动画帧间隔"; elements.taskNote.textContent = "超过 50 ms";
-        elements.delayNote.textContent = "平均响应延迟"; elements.domNote.textContent = "当前页面 DOM";
-        updateReportSummary();
-      }
-
-      function updateCardUI() {
-        const card = state.card;
-        elements.cardOpenInfo.textContent = card.lastResult ? `${formatDuration(card.lastResult.duration)} · ${card.lastResult.name}` : "尚未记录";
-        if (card.active) {
-          elements.cardTimingButton.textContent = "取消开卡计时";
-          elements.cardBadge.textContent = "正在计时";
-          elements.cardBadge.className = "mv-badge running";
-        } else if (card.armed) {
-          elements.cardTimingButton.textContent = "取消记录";
-          elements.cardBadge.textContent = "等待选卡";
-          elements.cardBadge.className = "mv-badge warn";
-        } else {
-          elements.cardTimingButton.textContent = "记录下一次开卡";
-          elements.cardBadge.textContent = "自动读取";
-          elements.cardBadge.className = "mv-badge";
-        }
-        updateReportSummary();
-      }
-      function clearCardSamplers() {
-        clearTimeout(state.card.timeout); clearTimeout(state.card.debounce); state.card.observer?.disconnect(); state.card.observer = null;
-      }
-      function armCardTiming() {
-        if (state.card.armed || state.card.active) {
-          clearCardSamplers(); state.card.armed = false; state.card.active = false; updateCardUI(); return;
-        }
-        state.card.armed = true; updateCardUI(); closePanel(); showToast("请点击一张角色卡开始计时");
-      }
-      function beginCardTiming(target) {
-        state.card.armed = false; state.card.active = true; state.card.startedAt = performance.now();
-        state.card.name = target.querySelector(".character_name")?.textContent?.trim() || target.getAttribute("title") || "当前角色卡";
-        state.card.signature = getChatSignature();
-        clearCardSamplers();
-        state.card.timeout = window.setTimeout(() => {
-          clearCardSamplers(); state.card.active = false; updateCardUI(); showToast("开卡计时超时，未检测到聊天切换");
-        }, 30000);
-        const chat = document.getElementById("chat");
-        if (chat) {
-          state.card.observer = new MutationObserver(() => {
-            if (!state.card.active || getChatSignature() === state.card.signature) return;
-            clearTimeout(state.card.debounce);
-            state.card.debounce = window.setTimeout(() => finishCardTiming("聊天 DOM 变化"), 350);
-          });
-          state.card.observer.observe(chat, { childList: true, subtree: true, characterData: true });
-        }
-        updateCardUI();
-      }
-      function finishCardTiming(source) {
-        if (!state.card.active) return;
-        clearCardSamplers();
-        const duration = performance.now() - state.card.startedAt;
-        state.card.active = false;
-        state.card.lastResult = { name: state.card.name, duration, source, createdAt: new Date().toLocaleString("zh-CN") };
-        updateCardUI(); openPanel(); showToast(`开卡耗时 ${formatDuration(duration)}`);
-      }
-
-      function updateReportSummary() {
-        const performanceText = state.report ? `${state.report.score} 分 · ${state.report.level}` : "流畅度未检测";
-        const cardText = state.card.lastResult ? `开卡 ${formatDuration(state.card.lastResult.duration)}` : "开卡未记录";
-        elements.reportSummary.textContent = `${performanceText}；${cardText}。报告包含启动、环境、详细指标和排查建议。`;
-      }
-      function collectExtensionResources() {
-        const groups = new Map();
-        for (const entry of performance.getEntriesByType("resource")) {
-          const match = entry.name.match(/\/scripts\/extensions\/(?:third-party\/)?([^/]+)\//);
-          if (!match) continue;
-          let name;
-          try { name = decodeURIComponent(match[1]); } catch { name = match[1]; }
-          if (!groups.has(name)) groups.set(name, { name, count: 0, totalMs: 0, resources: [] });
-          const group = groups.get(name);
-          group.count += 1;
-          group.totalMs += entry.duration;
-          group.resources.push({ file: entry.name.split("/").pop()?.split("?")[0] || entry.name, url: entry.name, duration: Math.round(entry.duration), size: entry.transferSize || 0 });
-        }
-        return [...groups.values()].map((g) => ({ ...g, totalMs: Math.round(g.totalMs), resources: g.resources.sort((a, b) => b.duration - a.duration) })).sort((a, b) => b.totalMs - a.totalMs);
-      }
-      function startStartupTest() {
-        try { localStorage.setItem("moonVault.startupTest", JSON.stringify({ active: true, startedAt: Date.now() })); }
-        catch { showToast("无法写入本地存储，启动检测不可用"); return; }
-        showToast("即将刷新酒馆，刷新后自动显示启动结果");
-        setTimeout(() => location.reload(), 600);
-      }
-      function createUserReport() {
-        const startup = state.startup.appReady ?? state.startup.loaded;
-        const card = state.card.lastResult;
-        const groups = collectExtensionResources();
-        const lines = ["【酒馆体检结果 · 通俗版】", `生成时间：${new Date().toLocaleString("zh-CN")}`, ""];
-        lines.push("一、酒馆启动");
-        if (startup != null) {
-          lines.push(`启动用了 ${formatDuration(startup)}。`);
-          lines.push(startup > 10000 ? "评价：偏慢（超过 10 秒）。" : startup > 5000 ? "评价：一般（5~10 秒）。" : "评价：正常。");
-        } else lines.push("本次未测到启动耗时，可点“开始启动检测”。");
-        lines.push("", "二、打开角色卡");
-        lines.push(card ? `打开「${card.name}」用了 ${formatDuration(card.duration)}。` : "还没记录开卡。");
-        lines.push("", "三、运行流畅度");
-        lines.push(state.report ? `评分 ${state.report.score}/100（${state.report.level}）。` : "还没做流畅度自检。");
-        lines.push("", "四、各扩展加载情况（按耗时从高到低）");
-        if (!groups.length) lines.push("没抓到扩展加载记录，可能走了缓存，建议做一次启动检测。");
-        else groups.slice(0, 12).forEach((g, i) => lines.push(`${i + 1}. ${g.name}：${formatDuration(g.totalMs)}，共 ${g.count} 个文件`));
-        lines.push("", "五、给你的建议");
-        const advice = state.report ? buildAdvice(state.report) : buildTimingAdvice();
-        if (advice.length) lines.push(...advice.map((a) => `· ${a}`));
-        else lines.push("· 本次未发现明显问题，启动和运行都在正常范围。");
-        if (groups.length && groups[0].totalMs > 1000) lines.push(`· 「${groups[0].name}」加载最慢，若不需要可先在扩展页停用它再测一次启动。`);
-        lines.push("", "说明：这里统计的是各扩展“文件加载”耗时；某扩展的代码执行是否卡顿，浏览器无法直接归属，需停用它后对比启动来判断。");
-        return lines.join("\n");
-      }
-      function createReport() {
-        const report = state.report;
-        const startup = state.startup;
-        const card = state.card.lastResult;
-        const lines = [
-          "【月馆藏宝阁Moon Vault · 酒馆卡顿自检报告】", `报告时间：${new Date().toLocaleString("zh-CN")}`, "",
-          "一、启动与角色卡",
-          `酒馆 APP_READY：${startup.appReady !== null ? formatDuration(startup.appReady) : "未捕获"}`,
-          `页面 DOM 就绪：${formatDuration(startup.domReady)}`,
-          `页面 load：${formatDuration(startup.loaded)}`,
-          `最近开卡：${card ? `${card.name}，${formatDuration(card.duration)}（${card.source}）` : "未记录"}`, "",
-          "二、运行环境",
-          `浏览器：${getBrowser()}`,
-          `逻辑处理器：${navigator.hardwareConcurrency || "未提供"} 线程`,
-          `JS 堆内存：${getMemory() ? `${getMemory().used.toFixed(0)} / ${getMemory().limit.toFixed(0)} MB` : "浏览器未提供"}`, "",
-          "三、流畅度自检"
-        ];
-        if (!report) {
-          lines.push("尚未运行流畅度自检。");
-        } else {
-          lines.push(
-            `检测时间：${report.createdAt}`, `综合评分：${report.score}/100（${report.level}）`,
-            `采样时长：${(report.elapsed / 1000).toFixed(1)} 秒`, `平均帧率：${report.fps.toFixed(1)} FPS`,
-            `95% 帧间隔：${report.p95.toFixed(1)} ms`, `最长帧：${report.maxFrame.toFixed(1)} ms`,
-            `长任务：${supportsLongTasks ? `${report.taskCount} 次，累计 ${report.totalBlocking.toFixed(0)} ms` : "浏览器不支持"}`,
-            `主线程平均 / 峰值延迟：${report.averageDelay.toFixed(1)} / ${report.maxDelay.toFixed(0)} ms`,
-            `DOM 节点：${report.domCount} 个`, `聊天楼层：${report.messageCount} 层`
-          );
-        }
-        lines.push("", "四、扩展资源加载明细（resource timing，按总耗时排序）");
-        const extGroups = collectExtensionResources();
-        if (!extGroups.length) {
-          lines.push("未捕获扩展资源记录（可能全部命中缓存）。");
-        } else {
-          extGroups.forEach((g) => {
-            lines.push(`${g.name}: 共 ${g.count} 个文件，总耗时 ${g.totalMs} ms`);
-            g.resources.forEach((r) => lines.push(`  - ${r.file}: ${r.duration} ms, ${r.size} B`));
-          });
-        }
-        lines.push("", "五、排查建议");
-        const advice = report ? buildAdvice(report) : buildTimingAdvice();
-        lines.push(...(advice.length ? advice.map((text, index) => `${index + 1}. ${text}`) : ["暂无异常建议；可完成一次流畅度自检获得更多数据。"]));
-        lines.push("", "说明：启动和开卡耗时受缓存、设备与扩展影响；DOM 变化计时为估算，建议多次复测对比。");
-        return lines.join("\n");
-      }
-      function currentReportText() { return state.reportTab === "ai" ? createReport() : createUserReport(); }
-      function renderReport() {
-        elements.reportPreview.textContent = currentReportText();
-        elements.reportTabUser.classList.toggle("active", state.reportTab === "user");
-        elements.reportTabAi.classList.toggle("active", state.reportTab === "ai");
-      }
-      function setReportTab(tab) { state.reportTab = tab; renderReport(); }
-      function openReport() { renderReport(); elements.reportLayer.hidden = false; }
-      function closeReport() { elements.reportLayer.hidden = true; }
-      function downloadReport() {
-        const blob = new Blob([currentReportText()], { type: "text/plain;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url; link.download = `Moon-Vault-检测报告-${new Date().toISOString().slice(0, 10)}.txt`; link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000); showToast("检测报告已生成");
-      }
-      async function copyReport() {
-        const report = currentReportText();
-        try { await navigator.clipboard.writeText(report); showToast("诊断报告已复制"); }
-        catch {
-          const textarea = document.createElement("textarea"); textarea.value = report; textarea.style.position = "fixed"; textarea.style.opacity = "0";
-          document.body.appendChild(textarea); textarea.select(); const copied = document.execCommand("copy"); textarea.remove();
-          showToast(copied ? "诊断报告已复制" : "复制失败，请检查浏览器权限");
-        }
-      }
-
-      function openPanel() {
-        const stage = elements.stage || document.getElementById("mvStage");
-        if (!stage) return;
-        const root = document.getElementById("moon-vault-root");
-        if (root && root.parentElement === document.body && document.body.lastElementChild !== root) {
-          document.body.appendChild(root);
-        }
-        stage.hidden = false;
-      }
-      function closePanel() { const stage = elements.stage || document.getElementById("mvStage"); if (stage) stage.hidden = true; }
-      function loadEntrySettings() {
-        try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-          if (saved) state.entries = { ...state.entries, ...saved };
-        } catch { /* 存储不可用时使用默认值 */ }
-      }
-      function applyEntrySettings(entries) {
-        if (entries) state.entries = { ...state.entries, ...entries };
-        elements.fab.hidden = !state.entries.fab;
-        syncExternalEntries();
-      }
-      function exposeEntryHook() {
-        globalThis.__moonVaultApplyEntries = (entries) => applyEntrySettings(entries);
-      }
-      function bindEntryClick(node) {
-        node.dataset.moonVaultOpen = "true";
-        node.addEventListener("click", (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          openPanel();
-        });
-        node.addEventListener("keydown", (event) => {
-          if (event.key !== "Enter" && event.key !== " ") return;
-          event.preventDefault();
-          openPanel();
-        });
-        return node;
-      }
-      function makeQrEntry() {
-        const root = document.createElement("div");
-        root.className = "qr--button menu_button moon-vault-external-entry";
-        root.title = "打开月馆藏宝阁";
-        const icon = document.createElement("div");
-        icon.className = "qr--button-icon fa-solid fa-moon";
-        const label = document.createElement("div");
-        label.className = "qr--button-label";
-        label.textContent = "藏宝阁";
-        root.append(icon, label);
-        return bindEntryClick(root);
-      }
-      function makeWandEntry() {
-        const root = document.createElement("div");
-        root.className = "list-group-item flex-container flexGap5 interactable moon-vault-external-entry";
-        root.tabIndex = 0;
-        root.setAttribute("role", "listitem");
-        root.title = "打开月馆藏宝阁";
-        const icon = document.createElement("div");
-        icon.className = "fa-fw fa-solid fa-moon extensionsMenuExtensionButton";
-        const label = document.createElement("span");
-        label.textContent = "月馆藏宝阁";
-        root.append(icon, label);
-        return bindEntryClick(root);
-      }
-      function ensureQuickReplyEntry() {
-        if (!state.entries.quickReply) {
-          document.querySelectorAll("#qr--bar .moon-vault-external-entry, #qr--popout .moon-vault-external-entry").forEach((node) => node.remove());
-          return false;
-        }
-        const bar = document.getElementById("qr--bar");
-        const popout = document.querySelector("#qr--popout .qr--body");
-        const barHolder = bar?.querySelector(":scope > .qr--buttons") || bar;
-        const popHolder = popout?.querySelector(":scope > .qr--buttons") || popout;
-        if (barHolder && !bar.querySelector(".moon-vault-external-entry")) barHolder.prepend(makeQrEntry());
-        if (popHolder && !popout.querySelector(".moon-vault-external-entry")) popHolder.prepend(makeQrEntry());
-        return Boolean(bar || popout);
-      }
-      function ensureWandEntry() {
-        const existing = document.querySelectorAll("#extensionsMenu .moon-vault-external-entry");
-        if (!state.entries.wand) {
-          document.getElementById("moon_vault_wand_container")?.remove();
-          existing.forEach((node) => node.remove());
-          return false;
-        }
-        const menu = document.getElementById("extensionsMenu");
-        if (!menu) return false;
-        let holder = document.getElementById("moon_vault_wand_container");
-        if (!holder) {
-          holder = document.createElement("div");
-          holder.id = "moon_vault_wand_container";
-          holder.className = "extension_container";
-          menu.appendChild(holder);
-        }
-        if (!holder.querySelector(".moon-vault-external-entry")) holder.appendChild(makeWandEntry());
-        return true;
-      }
-      function syncExternalEntries() {
-        ensureQuickReplyEntry();
-        ensureWandEntry();
-      }
-
-      let toastTimer;
-      function showToast(message) {
-        clearTimeout(toastTimer); elements.toast.textContent = message; elements.toast.classList.add("visible");
-        toastTimer = setTimeout(() => elements.toast.classList.remove("visible"), 1900);
-      }
-
-      elements.fab.addEventListener("click", openPanel);
-      elements.close.addEventListener("click", closePanel);
-      elements.startButton.addEventListener("click", () => state.running ? cancelTest() : startTest());
-      elements.cardTimingButton.addEventListener("click", armCardTiming);
-      elements.startupTestButton.addEventListener("click", startStartupTest);
-      elements.reportTabUser.addEventListener("click", () => setReportTab("user"));
-      elements.reportTabAi.addEventListener("click", () => setReportTab("ai"));
-      elements.viewReportButton.addEventListener("click", openReport);
-      elements.closeReportButton.addEventListener("click", closeReport);
-      elements.reportLayer.addEventListener("click", (event) => { if (event.target === elements.reportLayer) closeReport(); });
-      elements.copyButton.addEventListener("click", copyReport);
-      elements.downloadButton.addEventListener("click", downloadReport);
-      window.addEventListener("moon-vault:entries", (event) => applyEntrySettings(event.detail));
-      window.addEventListener("storage", (event) => {
-        if (event.key !== STORAGE_KEY) return;
-        try { applyEntrySettings(JSON.parse(event.newValue || "null")); } catch { /* 忽略损坏数据 */ }
-      });
-      document.addEventListener("click", (event) => {
-        const trigger = event.target.closest?.("[data-moon-vault-open]");
-        if (!trigger) return;
-        const stage = document.getElementById("mvStage");
-        if (stage) stage.hidden = false;
-      }, true);
-      document.addEventListener("click", (event) => {
-        if (!state.card.armed) return;
-        const target = event.target.closest?.(".character_select, .character-card, [data-chid]");
-        if (target) beginCardTiming(target);
-      }, true);
-      document.addEventListener("visibilitychange", () => {
-        if (!state.running) return;
-        state.lastFrame = null; state.lastLagTick = performance.now();
-        elements.scoreCaption.textContent = document.hidden ? "后台已暂停帧采样" : "已恢复采样";
-      });
-      window.addEventListener("pagehide", () => { if (state.running) stopSamplers(); clearCardSamplers(); });
-      window.addEventListener("keydown", (event) => { if (event.key === "Escape" && !elements.reportLayer.hidden) closeReport(); });
-      window.addEventListener("load", () => setTimeout(readNavigationTiming, 0), { once: true });
-
-      loadEntrySettings(); refreshEnvironment(); readNavigationTiming(); updateCardUI(); updateReportSummary(); applyEntrySettings(); exposeEntryHook();
-      if (document.getElementById("send_form")) closePanel();
-      connectTavernEvents();
-      if (location.protocol !== "file:") {
-        const entryObserver = new MutationObserver(() => syncExternalEntries());
-        const sendForm = document.getElementById("send_form");
-        if (sendForm) entryObserver.observe(sendForm, { childList: true });
-        const extMenu = document.getElementById("extensionsMenu");
-        if (extMenu) entryObserver.observe(extMenu, { childList: true });
-        window.setInterval(syncExternalEntries, 2500);
-      }
-    })();
-  </script>
 </body>
 </html>
