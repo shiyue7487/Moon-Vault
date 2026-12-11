@@ -860,8 +860,12 @@
         }
       }
 
-      function openPanel() { elements.stage.hidden = false; }
-      function closePanel() { elements.stage.hidden = true; }
+      function openPanel() {
+        const stage = elements.stage || document.getElementById("mvStage");
+        if (!stage) return;
+        stage.hidden = false;
+      }
+      function closePanel() { const stage = elements.stage || document.getElementById("mvStage"); if (stage) stage.hidden = true; }
       function loadEntrySettings() {
         try { state.entries = { ...state.entries, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; } catch { /* 独立预览无存储时使用默认值 */ }
         elements.entryFab.checked = state.entries.fab;
@@ -870,30 +874,54 @@
       }
       function makeExternalButton(className = "") {
         const button = document.createElement("button"); button.type = "button";
-        button.className = `menu_button moon-vault-external-entry ${className}`.trim(); button.textContent = "月馆藏宝阁Moon Vault";
-        button.addEventListener("click", openPanel); return button;
+        button.className = `menu_button moon-vault-external-entry ${className}`.trim();
+        button.dataset.moonVaultOpen = "true";
+        button.textContent = "月馆藏宝阁Moon Vault";
+        button.addEventListener("click", openPanel);
+        return button;
+      }
+      function ensureQuickReplyEntry() {
+        if (!state.entries.quickReply) {
+          document.querySelectorAll("#qr--bar .moon-vault-external-entry, #qr--popout .moon-vault-external-entry").forEach((node) => node.remove());
+          return false;
+        }
+        const bar = document.getElementById("qr--bar");
+        const popout = document.querySelector("#qr--popout .qr--body");
+        if (bar) {
+          const holder = bar.querySelector(":scope > .qr--buttons") || bar;
+          if (!holder.querySelector(":scope > .moon-vault-external-entry")) holder.appendChild(makeExternalButton("qr--button"));
+        }
+        if (popout && !popout.querySelector(":scope > .moon-vault-external-entry")) popout.appendChild(makeExternalButton("qr--button"));
+        return Boolean(bar || popout);
+      }
+      function ensureWandEntry() {
+        const existing = document.querySelectorAll("#extensionsMenu .moon-vault-external-entry");
+        if (!state.entries.wand) {
+          document.getElementById("moon_vault_wand_container")?.remove();
+          existing.forEach((node) => node.remove());
+          return false;
+        }
+        const menu = document.getElementById("extensionsMenu");
+        if (!menu) return false;
+        let holder = document.getElementById("moon_vault_wand_container");
+        if (!holder) {
+          holder = document.createElement("div");
+          holder.id = "moon_vault_wand_container";
+          holder.className = "extension_container";
+          menu.appendChild(holder);
+        }
+        if (!holder.querySelector(".moon-vault-external-entry")) holder.appendChild(makeExternalButton());
+        return true;
       }
       function syncExternalEntries() {
-        const quickSelector = "#qr--bar > .moon-vault-external-entry, #qr--popout .moon-vault-external-entry";
-        const wandSelector = "#tavern_helper .moon-vault-external-entry";
-        if (!state.entries.quickReply) {
-          document.querySelectorAll(quickSelector).forEach((node) => node.remove());
-        } else {
-          const bar = document.getElementById("qr--bar");
-          const popout = document.querySelector("#qr--popout .qr--body");
-          if (bar && !bar.querySelector(":scope > .moon-vault-external-entry")) bar.appendChild(makeExternalButton());
-          if (popout && !popout.querySelector(".moon-vault-external-entry")) popout.appendChild(makeExternalButton());
-        }
-        if (!state.entries.wand) {
-          document.querySelectorAll(wandSelector).forEach((node) => node.remove());
-        } else {
-          const wand = document.querySelector("#tavern_helper .inline-drawer-content");
-          if (wand && !wand.querySelector(".moon-vault-external-entry")) wand.appendChild(makeExternalButton("mv-wand-entry"));
-        }
+        const quickReady = ensureQuickReplyEntry();
+        const wandReady = ensureWandEntry();
         const unavailable = [];
-        if (state.entries.quickReply && !document.getElementById("qr--bar") && !document.getElementById("qr--popout")) unavailable.push("快捷回复待加载");
-        if (state.entries.wand && !document.getElementById("tavern_helper")) unavailable.push("魔法棒待加载");
-        elements.entryNote.textContent = unavailable.length ? `${unavailable.join("、")}。扩展设置中的入口不受影响。` : "三种入口可以全关。酒馆的扩展设置中始终保留“打开 月馆藏宝阁Moon Vault”按钮。";
+        if (state.entries.quickReply && !quickReady) unavailable.push("快捷回复栏未就绪");
+        if (state.entries.wand && !wandReady) unavailable.push("魔法棒菜单未就绪");
+        elements.entryNote.textContent = unavailable.length
+          ? `${unavailable.join("、")}，稍后会自动补上。扩展设置中的入口不受影响。`
+          : "三种入口可以全关。酒馆的扩展设置中始终保留“打开 月馆藏宝阁Moon Vault”按钮。";
       }
       function applyEntrySettings() {
         state.entries = { fab: elements.entryFab.checked, quickReply: elements.entryQuickReply.checked, wand: elements.entryWand.checked };
@@ -921,6 +949,12 @@
       elements.downloadButton.addEventListener("click", downloadReport);
       [elements.entryFab, elements.entryQuickReply, elements.entryWand].forEach((input) => input.addEventListener("change", applyEntrySettings));
       document.addEventListener("click", (event) => {
+        const trigger = event.target.closest?.("[data-moon-vault-open]");
+        if (!trigger) return;
+        const stage = document.getElementById("mvStage");
+        if (stage) stage.hidden = false;
+      });
+      document.addEventListener("click", (event) => {
         if (!state.card.armed) return;
         const target = event.target.closest?.(".character_select, .character-card, [data-chid]");
         if (target) beginCardTiming(target);
@@ -937,7 +971,14 @@
       loadEntrySettings(); refreshEnvironment(); readNavigationTiming(); updateCardUI(); updateReportSummary(); applyEntrySettings();
       if (document.getElementById("send_form")) closePanel();
       connectTavernEvents();
-      if (location.protocol !== "file:") window.setInterval(syncExternalEntries, 2500);
+      if (location.protocol !== "file:") {
+        const entryObserver = new MutationObserver(() => syncExternalEntries());
+        const sendForm = document.getElementById("send_form");
+        if (sendForm) entryObserver.observe(sendForm, { childList: true });
+        const extMenu = document.getElementById("extensionsMenu");
+        if (extMenu) entryObserver.observe(extMenu, { childList: true });
+        window.setInterval(syncExternalEntries, 2500);
+      }
     })();
   </script>
 </body>
