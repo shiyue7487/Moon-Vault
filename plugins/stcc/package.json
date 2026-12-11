@@ -1,6 +1,6 @@
 {
   "name": "stcc-server-plugin",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "STCC 服务端插件：扩展扫描、加载顺序写入、manifest 备份与恢复。"

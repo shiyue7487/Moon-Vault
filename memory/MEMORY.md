@@ -21,8 +21,8 @@
 - 结构：核心壳（`index.html` + `dist\shell.js` + `dist\index.js`）+ 模块（`modules\<id>\`）+ 模块清单 `modules\index.json`。
 - 已有模块：
   - `performance` 酒馆卡顿自检：帧率、长任务、主线程延迟、启动检测（刷新后自动弹结果）、开卡计时、按扩展名统计资源加载、双报告（给用户看的通俗版 / 给 AI 看的详细版）。
-  - `stcc` STCC 插件管理器（由早期 `extensions` 模块升级而来，旧键会自动迁移）：扫描扩展、搜索筛选、查看版本/作者/加载顺序/依赖、一键启停、依赖与顺序检查、建议加载顺序预览、导出清单。
-- 服务端插件 `plugins\stcc\`（可选安装）：提供 `/api/plugins/stcc/status|extensions|extensions/order|extensions/validate|backups|backups/restore|audit`，负责写 `loading_order`、改动前自动备份 manifest、记录操作日志。装在 `D:\SillyTavern-1.18.0\plugins\stcc`，需要 `config.yaml` 的 `enableServerPlugins: true` 并重启酒馆；卸载就是删这个目录。本机配置已改为 true（备份在 `config.yaml.bak-stcc-20261211`）。
+  - `stcc` STCC 插件管理器（由早期 `extensions` 模块升级而来，旧键会自动迁移）：扫描扩展、搜索筛选、查看版本/作者/加载顺序/依赖、一键启停、依赖与顺序检查、建议加载顺序预览、导出清单；内置「启用完整模式」安装向导（Windows / Linux·macOS / Termux 三平台命令一键复制、重新检测、失败原因），探测 `/status` 分四态：full / missing（向导）/ broken（版本过旧提示）/ preview。
+- 服务端插件 `plugins\stcc\`（可选安装）：提供 `/api/plugins/stcc/status|extensions|extensions/order|extensions/validate|backups|backups/restore|audit`，负责写 `loading_order`、改动前自动备份 manifest、记录操作日志。本机装在 `D:\SillyTavern-1.18.0\plugins\stcc`，**是 stcc-server 分支的 git clone（830a778），酒馆每次启动自动更新**；`config.yaml` 的 `enableServerPlugins: true`（备份在 `config.yaml.bak-stcc-20261211`）；运行时数据在插件目录的 `data\`（audit.jsonl + backups\），同步时用 `/XD data .git` 保护。
 - 存储键：
   - `moon-vault.entries.v1`：三个打开方式开关（悬浮球 / 快捷回复 / 魔法棒）。
   - `moon-vault.modules.v1`：模块启用状态。
@@ -41,13 +41,14 @@
 - 酒馆 `plugins\` 下的 `.js` 默认按 CommonJS 解析：插件目录必须自带 `package.json` 且写 `"type": "module"`，否则启动报 `Cannot use import statement outside a module`。
 - 用户主题里有带 `!important` 的 `select` / `textarea` 全局样式，会把原生下拉框刷成白底黑字；模块界面别用原生 `select`，改用自带样式的按钮组。
 - 服务端插件只在酒馆启动时加载，改完插件代码必须重启酒馆进程，不是刷新页面。
+- PowerShell 5 脚本里：`$ErrorActionPreference='Stop'` 时对原生命令（git 等）用 `2>$null` 会把 stderr 进度行升级成终止错误；git 命令一律不要重定向 stderr，改为检查 `$LASTEXITCODE`。含中文的 `.ps1` 必须存成 UTF-8 带 BOM，否则中文乱码。
+- 酒馆 1.18.0 没有服务端插件的网页安装 API；但启动时会对「本身是 git 仓库」的插件目录自动 fetch+pull（`enableServerPluginsAutoUpdate` 默认 true，需要 git）。STCC 靠 `stcc-server` 分支（孤儿分支，插件文件在根部）实现「一条 clone 命令安装、启动自动更新」，同步流程见 AGENTS.md §4.3，禁止对该分支 force-push。
 
 ## 当前状态
 
-- 1.0.0 已完成并在酒馆实测通过：目录页、模块启停、自检跑分、启动检测自动弹结果、扩展列表读取、三个入口、扩展页按钮。
-- STCC 插件管理器（模块 + 服务端插件）已完成首版并在酒馆实测：18 个扩展扫描、搜索/筛选、依赖检查、建议顺序、单条写入 `loading_order` → 备份 → 恢复全链路通过。
-- 已推送 `main` 与 `dev`（提交 `5420b31`）；STCC 相关改动为之后新增，尚未提交。
-- `AGENTS.md` 与 `memory\MEMORY.md` 于 2026-12-11 建立并随 STCC 更新。
+- 1.1.0 已完成并在酒馆实测：模块化壳 + 目录页 + 自检 + STCC（含安装向导、四态探测、git clone 安装、启动自动更新）。写入→备份→恢复全链路通过。
+- 已推送：`main`（38a7944 之后新增 STCC 1.1.0 改动待提交）、`dev`、`stcc-server`（830a778）。
+- 常驻 worktree：`d:\tavern_extension_template-main\stcc-server-wt`（stcc-server 分支同步用）。
 
 ## 助手签名
 

@@ -25,7 +25,7 @@ export const info = {
     description: '扫描酒馆扩展、调整加载顺序、备份与恢复 manifest。只服务藏宝阁的 STCC 模块。',
 };
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 function ensureDirs() {
     fs.mkdirSync(BACKUP_DIR, { recursive: true });
@@ -188,9 +188,18 @@ function readBody(request) {
 export async function init(router) {
     ensureDirs();
 
-    router.get('/status', (request, response) => {
+    router.get('/status', async (request, response) => {
+        // 读取酒馆自己的配置，用于告诉前端「启动时自动更新插件」是否开启。
+        let autoUpdate = null;
+        try {
+            const util = await import('../../src/util.js');
+            autoUpdate = !!util.getConfigValue('enableServerPluginsAutoUpdate', true, 'boolean');
+        } catch {
+            autoUpdate = null;
+        }
         response.send({
             version: VERSION,
+            autoUpdate,
             serverRoot: SERVER_ROOT,
             roots: collectRoots(request).map((root) => ({
                 type: root.type,

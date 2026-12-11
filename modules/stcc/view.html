@@ -18,18 +18,6 @@
     }
     .stcc-search::placeholder { color: var(--mv-faint); }
 
-    .stcc-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
-    .stcc-chip {
-      padding: 6px 11px;
-      border: 1px solid var(--mv-line);
-      border-radius: 99px;
-      color: var(--mv-muted);
-      background: var(--mv-soft);
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .stcc-chip.active { color: #1d1727; border-color: #d5c4fa; background: #cbb5f6; }
-
     .stcc-list { margin-top: 4px; }
     .stcc-row { padding: 11px 0; border-top: 1px solid var(--mv-line); }
     .stcc-row:first-child { border-top: 0; }
@@ -73,6 +61,53 @@
     .stcc-backup button { flex: none; padding: 5px 9px; border: 1px solid var(--mv-line); border-radius: 8px; color: var(--mv-text); background: var(--mv-card); font-size: 10px; cursor: pointer; }
     .stcc-empty { padding: 12px 0; color: var(--mv-muted); font-size: 11px; line-height: 1.7; }
 
+    /* 安装向导 */
+    .stcc-setup { margin-bottom: 12px; padding: 15px; border: 1px solid rgba(233, 191, 122, 0.35); border-radius: 17px; background: var(--mv-card); }
+    .stcc-setup[hidden] { display: none !important; }
+    .stcc-setup p { margin: 8px 0 0; color: var(--mv-muted); font-size: 11px; line-height: 1.7; }
+    .stcc-causes { margin: 8px 0 0; padding-left: 18px; color: var(--mv-muted); font-size: 11px; line-height: 1.7; }
+    .stcc-causes li { margin: 3px 0; }
+    .stcc-tabs { display: flex; gap: 7px; margin-top: 12px; }
+    .stcc-tab {
+      flex: 1;
+      min-height: 34px;
+      border: 1px solid var(--mv-line);
+      border-radius: 10px;
+      color: var(--mv-muted);
+      background: var(--mv-soft);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .stcc-tab.active { color: #1d1727; border-color: #d5c4fa; background: #cbb5f6; }
+    .stcc-panel { margin-top: 10px; }
+    .stcc-panel[hidden] { display: none !important; }
+    .stcc-step { margin: 10px 0 0; color: var(--mv-muted); font-size: 11px; line-height: 1.7; }
+    .stcc-cmd-row { display: flex; align-items: stretch; gap: 6px; margin-top: 6px; }
+    .stcc-cmd {
+      min-width: 0;
+      flex: 1;
+      margin: 0;
+      padding: 9px 10px;
+      overflow-x: auto;
+      border-radius: 10px;
+      background: var(--mv-soft);
+      color: var(--mv-text);
+      font: 10px/1.7 "SFMono-Regular", Consolas, monospace;
+      white-space: pre;
+    }
+    .stcc-copy {
+      flex: none;
+      padding: 0 11px;
+      border: 1px solid var(--mv-line);
+      border-radius: 10px;
+      color: var(--mv-muted);
+      background: transparent;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .stcc-copy:hover { color: var(--mv-text); border-color: rgba(199, 178, 247, 0.35); }
+    .stcc-setup .mv-button-note { margin-top: 10px; }
+
     .stcc-help { color: var(--mv-muted); font-size: 11px; line-height: 1.8; }
     .stcc-help h3 { margin: 14px 0 6px; color: var(--mv-text); font-size: 12px; font-weight: 600; }
     .stcc-help h3:first-child { margin-top: 0; }
@@ -80,7 +115,6 @@
     .stcc-help ol, .stcc-help ul { margin: 6px 0; padding-left: 18px; }
     .stcc-help li { margin: 3px 0; }
     .stcc-help code { padding: 1px 4px; border-radius: 4px; background: var(--mv-soft); font-size: 10px; }
-    .stcc-cmd { margin: 8px 0; padding: 10px; overflow-x: auto; border-radius: 10px; background: var(--mv-soft); color: var(--mv-text); font: 10px/1.7 "SFMono-Regular", Consolas, monospace; white-space: pre; }
   </style>
 </head>
 <body>
@@ -88,63 +122,58 @@
     <div class="mv-heading">
       <p class="mv-kicker">SEARCH &amp; ORDER</p>
       <h1>STCC · 插件管理器</h1>
-      <p>扫描已安装扩展，检查依赖与加载顺序，直接启停。改加载顺序、备份恢复需要服务端插件。</p>
+      <p>扫描已安装扩展，检查依赖与加载顺序，直接启停。改加载顺序、备份恢复由服务端插件完成。</p>
     </div>
-
-    <details class="mv-details">
-      <summary>安装 / 更新 / 卸载说明（手机可用）</summary>
-      <div class="mv-details-body stcc-help">
-        <h3>一、先确认你的酒馆跑在哪</h3>
-        <ul>
-          <li>手机浏览器打开的是<b>电脑上的酒馆</b>：下面的复制文件、改配置都在电脑上做，手机只用打开网页。</li>
-          <li>酒馆直接跑在<b>手机里</b>（Termux 之类）：所有文件操作都在手机的 Termux 里执行，命令见下面第三节。</li>
-        </ul>
-
-        <h3>二、安装扩展（手机也能装）</h3>
-        <ol>
-          <li>打开酒馆，点顶栏的「扩展」图标（拼图形状）。</li>
-          <li>找到「安装扩展 / Install Extension」，输入仓库地址 <code>https://github.com/shiyue7487/Moon-Vault</code>，点安装。</li>
-          <li>装完刷新页面，右下角会出现月亮悬浮球，点它进入藏宝阁目录。</li>
-          <li>在目录里打开「STCC 插件管理器」右侧的开关，就能进来了。</li>
-          <li>没有悬浮球时：扩展页 → 藏宝阁 → 「打开方式」里勾上悬浮球 / 快捷回复 / 魔法棒。</li>
-        </ol>
-
-        <h3>三、安装服务端插件（可选）</h3>
-        <p>只有要「改加载顺序、备份恢复 manifest」才需要。不装也能查看、筛选、启停扩展。</p>
-        <ol>
-          <li>打开酒馆根目录的 <code>config.yaml</code>，把 <code>enableServerPlugins: false</code> 改成 <code>true</code>。</li>
-          <li>把扩展目录里的 <code>plugins/stcc</code> 整个文件夹复制到酒馆根目录的 <code>plugins/</code> 下，最终路径是 <code>plugins/stcc/index.js</code>。</li>
-          <li>重启酒馆进程（不是刷新页面），再刷新页面。</li>
-          <li>回到这里，概览右上角显示「已连接 v1.0.0」就说明插件生效了。</li>
-        </ol>
-        <p>手机 Termux 可以直接粘这段（路径按自己的改）：</p>
-        <pre class="stcc-cmd" id="termuxCmd">cd ~/SillyTavern
-sed -i 's/^enableServerPlugins: false/enableServerPlugins: true/' config.yaml
-cp -r public/scripts/extensions/third-party/Moon-Vault/plugins/stcc plugins/
-# 然后重启酒馆：Ctrl+C 停掉，再 node server.js</pre>
-        <button class="mv-secondary mv-full" id="copyTermuxButton" type="button" style="margin-top: 8px;">复制 Termux 命令</button>
-
-        <h3>四、以后怎么更新</h3>
-        <ul>
-          <li><b>扩展本体和模块界面可以直接前端更新</b>：扩展页 → 藏宝阁 → 「检查并更新」，或者第三方扩展列表里的更新按钮，点完自动拉取、刷新，<b>不需要再复制文件</b>。</li>
-          <li><b>服务端插件不跟着扩展更新</b>：插件代码没变就不用管；如果版本说明里写了「插件有改动」，就要把 <code>plugins/stcc</code> 重新复制一次并重启酒馆。</li>
-        </ul>
-
-        <h3>五、怎么卸载</h3>
-        <ol>
-          <li>先把悬浮球、快捷回复、魔法棒三个入口关掉（扩展页 → 藏宝阁 → 打开方式），避免页面残留按钮。</li>
-          <li>扩展本体：扩展页 → 第三方扩展 → 藏宝阁 → 删除（垃圾桶图标）；也可以手动删掉 <code>public/scripts/extensions/third-party/Moon-Vault</code> 整个目录。</li>
-          <li>服务端插件：<b>必须手动删</b>，直接删掉酒馆根目录的 <code>plugins/stcc</code>；如果不再需要服务端插件，把 <code>enableServerPlugins</code> 改回 <code>false</code>。</li>
-          <li>重启酒馆、刷新页面。模块开关存在浏览器本地，想清干净就在浏览器里清除该站点的本地存储。</li>
-          <li>卸载不会动你的角色卡、聊天记录和其他扩展。</li>
-        </ol>
-      </div>
-    </details>
 
     <section class="mv-card">
       <div class="mv-card-head"><h2>概览</h2><span class="mv-badge" id="serverBadge">检查中</span></div>
       <div class="stcc-counts" id="counts"></div>
       <p class="mv-button-note" id="serverNote">正在检测服务端插件…</p>
+    </section>
+
+    <section class="stcc-setup" id="setupCard" hidden>
+      <div class="mv-card-head"><h2>启用完整模式</h2><span class="mv-badge warn" id="setupBadge">未安装</span></div>
+      <p id="setupIntro">网页端没有权限替你复制文件或修改配置——酒馆没有提供这类接口，这是官方设计。所以首次启用服务端插件需要一次终端操作（约 1 分钟），之后无需再管：扩展用网页更新，插件由酒馆每次启动自动更新。</p>
+      <ul class="stcc-causes" id="setupCauses">
+        <li>插件文件夹不在酒馆的 plugins/stcc；</li>
+        <li>config.yaml 里 enableServerPlugins 还是 false；</li>
+        <li>改完没有重启酒馆（插件只在启动时加载，刷新页面没用）。</li>
+      </ul>
+      <div class="stcc-tabs">
+        <button class="stcc-tab active" type="button" data-platform="windows">Windows</button>
+        <button class="stcc-tab" type="button" data-platform="linux">Linux / macOS</button>
+        <button class="stcc-tab" type="button" data-platform="termux">Termux（手机）</button>
+      </div>
+
+      <div class="stcc-panel" data-panel="windows">
+        <p class="stcc-step">1. 在酒馆根目录打开 PowerShell 或 CMD，执行（需要 git）：</p>
+        <div class="stcc-cmd-row"><pre class="stcc-cmd">git clone -b stcc-server --depth 1 https://github.com/shiyue7487/Moon-Vault.git plugins\stcc</pre><button class="stcc-copy" type="button" data-copy="cmd-win-clone">复制</button></div>
+        <p class="stcc-step">2. 用记事本打开 config.yaml，把 enableServerPlugins: false 改成 true：</p>
+        <div class="stcc-cmd-row"><pre class="stcc-cmd">notepad config.yaml</pre><button class="stcc-copy" type="button" data-copy="cmd-win-config">复制</button></div>
+        <p class="stcc-step">3. 重启酒馆，然后点下面的「重新检测」。</p>
+        <p class="stcc-step">偷懒方式：装好扩展后，直接双击扩展目录里的 install-windows.bat（路径 public\scripts\extensions\third-party\Moon-Vault\plugins\stcc），它会自动定位酒馆、复制文件、并在征求你确认后才改 config.yaml。</p>
+      </div>
+
+      <div class="stcc-panel" data-panel="linux" hidden>
+        <p class="stcc-step">在酒馆根目录依次执行：</p>
+        <div class="stcc-cmd-row"><pre class="stcc-cmd">cd 你的酒馆根目录
+git clone -b stcc-server --depth 1 https://github.com/shiyue7487/Moon-Vault.git plugins/stcc
+sed -i 's/^enableServerPlugins: false/enableServerPlugins: true/' config.yaml
+# 然后重启酒馆</pre><button class="stcc-copy" type="button" data-copy="cmd-linux">复制</button></div>
+        <p class="stcc-step">改配置前想先备份的话：cp config.yaml config.yaml.bak-stcc</p>
+      </div>
+
+      <div class="stcc-panel" data-panel="termux" hidden>
+        <p class="stcc-step">在 Termux 里依次执行（路径按你的实际安装位置改）：</p>
+        <div class="stcc-cmd-row"><pre class="stcc-cmd">cd ~/SillyTavern
+pkg install git -y
+git clone -b stcc-server --depth 1 https://github.com/shiyue7487/Moon-Vault.git plugins/stcc
+sed -i 's/^enableServerPlugins: false/enableServerPlugins: true/' config.yaml
+# Ctrl+C 停掉酒馆，重新 node server.js，然后回这里点「重新检测」</pre><button class="stcc-copy" type="button" data-copy="cmd-termux">复制</button></div>
+      </div>
+
+      <button class="mv-primary mv-full" id="recheckButton" type="button" style="margin-top: 12px;">重新检测</button>
+      <p class="mv-button-note" id="setupNote">检测通过后会自动切换到完整模式，不需要刷新页面。</p>
     </section>
 
     <div class="stcc-toolbar">
@@ -177,6 +206,45 @@ cp -r public/scripts/extensions/third-party/Moon-Vault/plugins/stcc plugins/
 
     <button class="mv-secondary mv-full" id="exportButton" type="button" style="margin-bottom: 8px;">导出报告</button>
     <p class="mv-button-note" id="footNote">启停走酒馆官方接口，会刷新页面；加载顺序只改 manifest 的 loading_order 字段，改动前自动备份。</p>
+
+    <details class="mv-details">
+      <summary>安装 / 更新 / 卸载说明（手机可用）</summary>
+      <div class="mv-details-body stcc-help">
+        <h3>一、先确认你的酒馆跑在哪</h3>
+        <ul>
+          <li>手机浏览器打开的是<b>电脑上的酒馆</b>：下面的复制文件、改配置都在电脑上做，手机只用打开网页。</li>
+          <li>酒馆直接跑在<b>手机里</b>（Termux 之类）：所有文件操作都在手机的 Termux 里执行。</li>
+        </ul>
+
+        <h3>二、安装扩展（手机也能装）</h3>
+        <ol>
+          <li>打开酒馆，点顶栏的「扩展」图标（拼图形状）。</li>
+          <li>找到「安装扩展 / Install Extension」，输入仓库地址 <code>https://github.com/shiyue7487/Moon-Vault</code>，点安装。</li>
+          <li>装完刷新页面，右下角会出现月亮悬浮球，点它进入藏宝阁目录。</li>
+          <li>在目录里打开「STCC 插件管理器」右侧的开关。此时就是纯前端模式：能查看、搜索、筛选、启停扩展。</li>
+          <li>没有悬浮球时：扩展页 → 藏宝阁 → 「打开方式」里勾上悬浮球 / 快捷回复 / 魔法棒。</li>
+        </ol>
+
+        <h3>三、启用完整模式（可选，一次性）</h3>
+        <p>只有要「改加载顺序、备份恢复 manifest」才需要。回到 STCC 顶部，按「启用完整模式」卡片里的分平台命令操作，装完点「重新检测」即可，无需刷新页面。</p>
+        <p>推荐用 <code>git clone</code> 方式安装（上面的命令就是）：这样酒馆每次启动都会自动更新插件，以后不用再手动复制。用脚本或手动复制方式装的，更新时重跑一次脚本即可。</p>
+
+        <h3>四、以后怎么更新</h3>
+        <ul>
+          <li><b>扩展本体和模块界面：网页直接更新</b>——扩展页 → 藏宝阁 → 「检查并更新」，点完自动拉取、刷新，不需要复制文件。</li>
+          <li><b>服务端插件：不用你操作</b>——git clone 方式安装的，酒馆每次启动自动拉取最新版（config.yaml 的 enableServerPluginsAutoUpdate 默认开启）。只有安装失败或想立即更新时才重跑安装脚本。</li>
+        </ul>
+
+        <h3>五、怎么卸载</h3>
+        <ol>
+          <li>先把悬浮球、快捷回复、魔法棒三个入口关掉（扩展页 → 藏宝阁 → 打开方式），避免页面残留按钮。</li>
+          <li>扩展本体：扩展页 → 第三方扩展 → 藏宝阁 → 删除（垃圾桶图标）；也可以手动删掉 <code>public/scripts/extensions/third-party/Moon-Vault</code> 整个目录。</li>
+          <li>服务端插件：<b>必须手动删</b>，直接删掉酒馆根目录的 <code>plugins/stcc</code>；如果不再需要服务端插件，把 <code>enableServerPlugins</code> 改回 <code>false</code>。</li>
+          <li>重启酒馆、刷新页面。模块开关存在浏览器本地，想清干净就在浏览器里清除该站点的本地存储。</li>
+          <li>卸载不会动你的角色卡、聊天记录和其他扩展。</li>
+        </ol>
+      </div>
+    </details>
   </div>
 </body>
 </html>

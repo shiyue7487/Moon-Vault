@@ -33,9 +33,12 @@
       index.js                ← 模块逻辑，导出 id 和 mount()
       view.html               ← 可选：模块自己的界面与样式
   plugins\
-    stcc\                     ← STCC 服务端插件（可选安装，要手动复制到酒馆 plugins\）
+    stcc\                     ← STCC 服务端插件（可选安装，git clone 或脚本装到酒馆 plugins\）
       index.js                ← 扫描扩展、写 loading_order、备份恢复、操作日志
       package.json            ← 必须带 "type": "module"，否则酒馆按 CommonJS 解析会加载失败
+      install-windows.bat     ← Windows 安装脚本入口（双击，调 ps1）
+      install-windows.ps1     ← 自动定位酒馆、装文件；改 config.yaml 前先征求确认（必须存成 UTF-8 带 BOM）
+      install.sh              ← Linux / macOS / Termux 安装脚本（--auto 跳过交互）
   .备份\                       ← 大改动前的副本（本项目有 git，日常改动用 git 就够）
 ```
 
@@ -98,8 +101,28 @@
    `robocopy "d:\tavern_extension_template-main\藏宝阁" "D:\SillyTavern-1.18.0\public\scripts\extensions\third-party\Moon-Vault" /MIR /XD .git`
    → 写入酒馆目录在 TRAE 里需要关闭沙箱（`dangerouslyDisableSandbox: true`）。
 2.1. 如果这次改到了 `plugins\`，还要同步服务端插件并重启酒馆（插件只在启动时加载）：
-   `robocopy "…\藏宝阁\plugins\stcc" "D:\SillyTavern-1.18.0\plugins\stcc" /MIR`
+   `robocopy "…\藏宝阁\plugins\stcc" "D:\SillyTavern-1.18.0\plugins\stcc" /MIR /XD data .git`
    → 插件需要酒馆 `config.yaml` 里 `enableServerPlugins: true`；改配置前先备份 config.yaml，重启后再改回来要问用户。
+   → `/XD data` 保留插件运行时产生的备份和操作日志，别删。
+
+### 4.3 服务端插件的发布与更新（stcc-server 分支）
+
+酒馆 1.18.0 **没有**服务端插件的网页安装 API（`src/plugin-loader.js` 只在启动时扫描 `plugins\` 目录），所以插件首次安装必须用户自己执行一条命令或脚本；但酒馆有官方**自动更新机制**：启动时对所有「本身是 git 仓库」的插件目录自动 `fetch + pull`（`enableServerPluginsAutoUpdate` 默认 true，需要 git）。
+
+利用方式：仓库维护一个 `stcc-server` 分支（孤儿分支，插件文件在分支根部），用户安装 = `git clone -b stcc-server --depth 1 https://github.com/shiyue7487/Moon-Vault.git plugins/stcc`，之后酒馆每次启动自动更新插件，用户无需再手动复制。
+
+同步流程（每次改了 main 的 `plugins\stcc` 后执行）：
+
+```
+robocopy "…\藏宝阁\plugins\stcc" "d:\tavern_extension_template-main\stcc-server-wt" /MIR /XF .git
+git -C d:\tavern_extension_template-main\stcc-server-wt add -A
+git -C d:\tavern_extension_template-main\stcc-server-wt commit -m "sync from main: …"
+git -C d:\tavern_extension_template-main\stcc-server-wt push origin stcc-server
+```
+
+- `stcc-server-wt` 是常驻 worktree（`git worktree add ..\stcc-server-wt stcc-server`），别删。
+- **禁止对 stcc-server 分支 force-push**：会破坏已克隆用户（shallow clone）的自动更新。
+- 分支根目录只有插件文件（index.js、package.json、三个安装脚本），不要把扩展文件放进去。
 3. 刷新酒馆页面，检查：目录页能出来、进出模块正常、控制台没有藏宝阁自己的报错。
 4. 测完**还原**酒馆目录，避免下次更新冲突：
    `git checkout -- .; git clean -fd`

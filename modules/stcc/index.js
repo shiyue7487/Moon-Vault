@@ -11,8 +11,10 @@ const state = {
   expanded: new Set(),
   query: "",
   filter: "all",
-  serverAvailable: false,
+  // serverState: checking | full | missing | broken | preview
+  serverState: "checking",
   serverVersion: "",
+  serverAutoUpdate: null,
   analyzing: false,
 };
 
@@ -26,16 +28,6 @@ function typeLabel(type) {
   if (type === "global") return "全局";
   if (type === "system") return "系统";
   return "本地";
-}
-
-async function readJson(response) {
-  const text = await response.text();
-  if (!response.ok) throw new Error(text || `HTTP ${response.status}`);
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error("返回内容不是 JSON");
-  }
 }
 
 export async function mount({ container, shell }) {
@@ -57,11 +49,12 @@ export async function mount({ container, shell }) {
   const byId = (elementId) => root.querySelector(`#${elementId}`);
   const elements = {
     serverBadge: byId("serverBadge"), serverNote: byId("serverNote"), counts: byId("counts"),
+    setupCard: byId("setupCard"), setupBadge: byId("setupBadge"), setupIntro: byId("setupIntro"), setupCauses: byId("setupCauses"),
+    recheckButton: byId("recheckButton"), setupNote: byId("setupNote"),
     search: byId("search"), filters: byId("filters"), list: byId("list"), listBadge: byId("listBadge"),
     issueBadge: byId("issueBadge"), issues: byId("issues"), analyzeButton: byId("analyzeButton"), preview: byId("preview"),
     backupBadge: byId("backupBadge"), backups: byId("backups"),
     exportButton: byId("exportButton"), footNote: byId("footNote"),
-    copyTermuxButton: byId("copyTermuxButton"), termuxCmd: byId("termuxCmd"),
   };
 
   let tavern = null;
@@ -77,8 +70,46 @@ export async function mount({ container, shell }) {
 
   async function apiFetch(path, options = {}) {
     const headers = await getRequestHeaders();
-    const response = await fetch(`${API}${path}`, { ...options, headers: { ...headers, ...(options.headers || {}) } });
-    return readJson(response);
+    let response;
+    try {
+      response = await fetch(`${API}${path}`, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+    } catch (error) {
+      const networkError = new Error("网络请求失败");
+      networkError.status = 0;
+      networkError.cause = error;
+      throw networkError;
+    }
+    const text = await response.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch { json = null; }
+    if (!response.ok) {
+      const error = new Error(text || `HTTP ${response.status}`);
+      error.status = response.status;
+      error.json = json;
+      throw error;
+    }
+    if (!json) {
+      const error = new Error("返回内容不是 JSON");
+      error.status = response.status;
+      throw error;
+    }
+    return json;
+  }
+
+  /**
+   * 探测服务端插件状态。分四种结果，对应界面的四种显示。
+   */
+  async function probeServer() {
+    if (location.protocol === "file:") return { state: "preview" };
+    try {
+      const data = await apiFetch("/status");
+      if (data && typeof data.version === "string" && data.version) {
+        return { state: "full", data };
+      }
+      return { state: "broken", data };
+    } catch (error) {
+      return { state: "missing", status: error.status, message: error.message };
+    }
   }
 
   async function loadTavern() {
@@ -226,24 +257,78 @@ export async function mount({ container, shell }) {
   }
 
   function renderServer() {
-    if (state.serverAvailable) {
+    const full = state.serverState === "full";
+    elements.setupCard.hidden = !(state.serverState === "missing" || state.serverState === "broken");
+
+    if (full) {
       elements.serverBadge.textContent = `已连接 ${state.serverVersion}`;
       elements.serverBadge.className = "mv-badge good";
-      elements.serverNote.textContent = "服务端插件已就绪：可以改写 loading_order、备份和恢复 manifest。";
-    } else if (location.protocol === "file:") {
+      const autoUpdateText = state.serverAutoUpdate === null
+        ? ""
+        : state.serverAutoUpdate
+          ? "插件更新：酒馆每次启动自动拉取最新版。"
+          : "插件更新：自动更新已关闭（enableServerPluginsAutoUpdate: false），需要更新时重跑安装脚本。";
+      elements.serverNote.textContent = `服务端插件已就绪：可以改写 loading_order、备份和恢复 manifest。${autoUpdateText}`;
+      return;
+    }
+
+    if (state.serverState === "preview") {
       elements.serverBadge.textContent = "独立预览";
       elements.serverBadge.className = "mv-badge";
       elements.serverNote.textContent = "独立预览读不到酒馆接口，装进酒馆后才能使用。";
-    } else {
-      elements.serverBadge.textContent = "未连接";
-      elements.serverBadge.className = "mv-badge warn";
-      elements.serverNote.textContent = "没检测到 STCC 服务端插件。查看和启停仍可用，但改加载顺序、备份恢复不可用。启用方法：config.yaml 打开 enableServerPlugins，把仓库里 plugins/stcc 复制到酒馆 plugins 目录后重启。";
+      return;
     }
+
+    if (state.serverState === "broken") {
+      elements.serverBadge.textContent = "接口异常";
+      elements.serverBadge.className = "mv-badge bad";
+      elements.setupBadge.textContent = "已安装但异常";
+      elements.serverNote.textContent = "插件有响应但接口不符合预期，通常是插件版本过旧。请重跑安装脚本更新插件后重启酒馆。";
+      return;
+    }
+
+    elements.serverBadge.textContent = "未连接";
+    elements.serverBadge.className = "mv-badge warn";
+    elements.setupBadge.textContent = "未安装";
+    elements.serverNote.textContent = "纯前端模式：查看、搜索、启停都可用；改加载顺序和备份恢复需要先启用服务端插件（见下方引导）。";
+  }
+
+  function setSetupNote(message) {
+    elements.setupNote.textContent = message;
+  }
+
+  function renderBackups() {
+    const full = state.serverState === "full";
+    if (!full) {
+      elements.backupBadge.textContent = state.serverState === "preview" ? "不可用" : "未开启";
+      elements.backups.innerHTML = state.serverState === "preview"
+        ? '<div class="stcc-empty">装进酒馆后才能使用备份功能。</div>'
+        : '<div class="stcc-empty">启用服务端插件后，这里会列出每次改动前自动生成的 manifest 备份。</div>';
+      return;
+    }
+    elements.backupBadge.textContent = state.backups.length ? `${state.backups.length} 份` : "暂无";
+    if (!state.backups.length) {
+      elements.backups.innerHTML = '<div class="stcc-empty">还没有备份。改过一次加载顺序后，这里会出现可恢复的备份。</div>';
+      return;
+    }
+    elements.backups.replaceChildren(...state.backups.slice(0, 20).map((backup) => {
+      const row = document.createElement("div");
+      row.className = "stcc-backup";
+      const label = document.createElement("span");
+      label.textContent = `${backup.key} · ${new Date(backup.createdAt).toLocaleString("zh-CN")}`;
+      label.title = backup.manifestPath || "";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "恢复";
+      button.addEventListener("click", () => void restoreBackup(backup));
+      row.append(label, button);
+      return row;
+    }));
   }
 
   function renderList() {
     const query = state.query.trim().toLowerCase();
-    let visible = state.entries.filter((item) => {
+    const visible = state.entries.filter((item) => {
       if (state.filter === "enabled" && !item.enabled) return false;
       if (state.filter === "disabled" && item.enabled) return false;
       if (state.filter === "deps" && !item.dependencies.length) return false;
@@ -349,6 +434,7 @@ export async function mount({ container, shell }) {
   }
 
   function renderPreview() {
+    const full = state.serverState === "full";
     if (!state.suggestedOrder.length) {
       elements.preview.hidden = true;
       elements.preview.replaceChildren();
@@ -370,36 +456,10 @@ export async function mount({ container, shell }) {
     applyButton.className = "mv-primary mv-full";
     applyButton.type = "button";
     applyButton.style.marginTop = "10px";
-    applyButton.textContent = state.serverAvailable ? `应用建议顺序（写入 ${changed} 个 manifest）` : "应用建议顺序需要服务端插件";
-    applyButton.disabled = !state.serverAvailable || changed === 0;
+    applyButton.textContent = full ? `应用建议顺序（写入 ${changed} 个 manifest）` : "应用建议顺序需要先启用服务端插件";
+    applyButton.disabled = !full || changed === 0;
     applyButton.addEventListener("click", () => void applyOrder());
     elements.preview.appendChild(applyButton);
-  }
-
-  function renderBackups() {
-    if (!state.serverAvailable) {
-      elements.backupBadge.textContent = "不可用";
-      elements.backups.innerHTML = '<div class="stcc-empty">装好服务端插件后，这里会列出每次改动前自动生成的 manifest 备份。</div>';
-      return;
-    }
-    elements.backupBadge.textContent = state.backups.length ? `${state.backups.length} 份` : "暂无";
-    if (!state.backups.length) {
-      elements.backups.innerHTML = '<div class="stcc-empty">还没有备份。改过一次加载顺序后，这里会出现可恢复的备份。</div>';
-      return;
-    }
-    elements.backups.replaceChildren(...state.backups.slice(0, 20).map((backup) => {
-      const row = document.createElement("div");
-      row.className = "stcc-backup";
-      const label = document.createElement("span");
-      label.textContent = `${backup.key} · ${new Date(backup.createdAt).toLocaleString("zh-CN")}`;
-      label.title = backup.manifestPath || "";
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = "恢复";
-      button.addEventListener("click", () => void restoreBackup(backup));
-      row.append(label, button);
-      return row;
-    }));
   }
 
   async function toggleExtension(item, input) {
@@ -448,27 +508,28 @@ export async function mount({ container, shell }) {
   }
 
   async function refresh(options = {}) {
-    elements.listBadge.textContent = "读取中";
+    const probe = await probeServer();
+    const wasFull = state.serverState === "full";
+    state.serverState = probe.state;
+    state.serverVersion = probe.data?.version || "";
+    state.serverAutoUpdate = typeof probe.data?.autoUpdate === "boolean" ? probe.data.autoUpdate : null;
+
     await loadTavern();
-
     let serverList = [];
-    try {
-      const status = await apiFetch("/status");
-      state.serverAvailable = true;
-      state.serverVersion = status.version ? `v${status.version}` : "";
-      const data = await apiFetch("/extensions");
-      serverList = Array.isArray(data.extensions) ? data.extensions : [];
-    } catch {
-      state.serverAvailable = false;
-      state.serverVersion = "";
+    if (probe.state === "full") {
+      try {
+        const data = await apiFetch("/extensions");
+        serverList = Array.isArray(data.extensions) ? data.extensions : [];
+      } catch (error) {
+        shell.toast(`扩展扫描失败：${error.message}`);
+      }
     }
-
     mergeEntries(serverList);
     renderServer();
     renderCounts();
     renderList();
 
-    if (state.serverAvailable) {
+    if (probe.state === "full") {
       try {
         const data = await apiFetch("/backups");
         state.backups = Array.isArray(data.backups) ? data.backups : [];
@@ -486,10 +547,18 @@ export async function mount({ container, shell }) {
     }
     renderIssues();
     renderPreview();
+
+    if (!wasFull && probe.state === "full") {
+      shell.toast("服务端插件已就绪，完整模式已开启");
+    }
+    if (options.announce) {
+      shell.toast(probe.state === "full" ? "检测通过：已连接服务端插件" : "仍然没有检测到服务端插件，请按引导操作后重启酒馆");
+    }
   }
 
   function buildReport() {
-    const lines = ["【藏宝阁 · STCC 扩展清单】", `时间：${new Date().toLocaleString("zh-CN")}`, `服务端插件：${state.serverAvailable ? state.serverVersion || "已连接" : "未连接"}`, ""];
+    const stateLabel = { full: "已连接", missing: "未安装", broken: "接口异常", preview: "独立预览", checking: "检测中" }[state.serverState] || state.serverState;
+    const lines = ["【藏宝阁 · STCC 扩展清单】", `时间：${new Date().toLocaleString("zh-CN")}`, `服务端插件：${stateLabel}${state.serverVersion ? `（${state.serverVersion}）` : ""}`, ""];
     lines.push("一、扩展（按加载顺序）");
     for (const item of state.entries) {
       lines.push(`${item.loadingOrder === null ? "—" : item.loadingOrder}\t${item.name}\t${item.version ? `v${item.version}` : "版本未知"}\t${typeLabel(item.type)}\t${item.enabled ? "启用" : "停用"}\t${item.key}`);
@@ -516,6 +585,15 @@ export async function mount({ container, shell }) {
     shell.toast("扩展清单已导出");
   }
 
+  async function copyText(text, note) {
+    try {
+      await navigator.clipboard.writeText(text);
+      shell.toast(note || "已复制");
+    } catch {
+      shell.toast("复制失败，请长按命令手动复制");
+    }
+  }
+
   elements.search.addEventListener("input", () => {
     state.query = elements.search.value;
     renderList();
@@ -536,14 +614,23 @@ export async function mount({ container, shell }) {
     shell.toast(state.issues.length ? `发现 ${state.issues.length} 个需要关注的点` : "依赖与顺序没有发现问题");
   });
   elements.exportButton.addEventListener("click", exportReport);
-  elements.copyTermuxButton?.addEventListener("click", async () => {
-    const commands = elements.termuxCmd?.textContent || "";
-    try {
-      await navigator.clipboard.writeText(commands);
-      shell.toast("安装命令已复制");
-    } catch {
-      shell.toast("复制失败，请长按命令手动复制");
-    }
+  elements.recheckButton.addEventListener("click", () => void refresh({ announce: true, keepAnalysis: true }));
+  root.querySelectorAll(".stcc-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      root.querySelectorAll(".stcc-tab").forEach((node) => {
+        node.classList.toggle("active", node === tab);
+      });
+      root.querySelectorAll(".stcc-panel").forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== tab.dataset.platform;
+      });
+    });
+  });
+  root.querySelectorAll(".stcc-copy").forEach((button) => {
+    button.addEventListener("click", () => {
+      const row = button.closest(".stcc-cmd-row");
+      const command = row?.querySelector(".stcc-cmd")?.textContent || "";
+      void copyText(command);
+    });
   });
 
   await refresh();
