@@ -1,10 +1,32 @@
 const DISPLAY_NAME = "月馆藏宝阁Moon Vault";
 const EXTENSION_ID = "third-party/Moon-Vault";
 const CONTROLS_ID = "moon-vault-extension-entry";
+const ENTRY_KEY = "moon-vault.entries.v1";
+const DEFAULT_ENTRIES = { fab: true, quickReply: false, wand: false };
 const STARTUP_TEST_KEY = "moonVault.startupTest";
 const STARTUP_RESULT_KEY = "moonVault.startupResult";
 let mountPromise = null;
 let controlsObserver = null;
+
+function readEntries() {
+  try {
+    return { ...DEFAULT_ENTRIES, ...JSON.parse(localStorage.getItem(ENTRY_KEY) || "null") };
+  } catch {
+    return { ...DEFAULT_ENTRIES };
+  }
+}
+
+function writeEntries(entries) {
+  try {
+    localStorage.setItem(ENTRY_KEY, JSON.stringify(entries));
+  } catch {
+    /* 存储不可用时仅本次生效 */
+  }
+  if (typeof globalThis.__moonVaultApplyEntries === "function") {
+    globalThis.__moonVaultApplyEntries(entries);
+  }
+  window.dispatchEvent(new CustomEvent("moon-vault:entries", { detail: entries }));
+}
 
 function setExtensionStatus(message, isError = false) {
   const status = document.querySelector(`#${CONTROLS_ID} .moon-vault-update-status`);
@@ -106,7 +128,43 @@ function ensureExtensionControls() {
   status.style.cssText = "margin: 6px 4px; font-size: 0.85em; line-height: 1.5; opacity: 0.75;";
   status.textContent = "可打开面板，或从公开仓库检查并安装更新。";
 
-  content.append(openButton, updateButton, status);
+  const entriesRow = document.createElement("div");
+  entriesRow.style.cssText = "margin: 10px 4px 4px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.9em;";
+  const entriesTitle = document.createElement("div");
+  entriesTitle.textContent = "打开方式";
+  entriesTitle.style.cssText = "width: 100%; margin-bottom: 2px; opacity: 0.75;";
+  entriesRow.appendChild(entriesTitle);
+
+  const current = readEntries();
+  [
+    ["fab", "悬浮球"],
+    ["quickReply", "快捷回复"],
+    ["wand", "魔法棒"],
+  ].forEach(([key, label]) => {
+    const wrapper = document.createElement("label");
+    wrapper.style.cssText = "display: inline-flex; align-items: center; gap: 6px; cursor: pointer;";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.dataset.moonVaultEntry = key;
+    input.checked = Boolean(current[key]);
+    input.addEventListener("change", () => {
+      const entries = readEntries();
+      entries[key] = input.checked;
+      writeEntries(entries);
+      setExtensionStatus(`已${input.checked ? "开启" : "关闭"}${label}入口。`);
+    });
+    const text = document.createElement("span");
+    text.textContent = label;
+    wrapper.append(input, text);
+    entriesRow.appendChild(wrapper);
+  });
+
+  const entriesNote = document.createElement("div");
+  entriesNote.style.cssText = "width: 100%; margin-top: 2px; font-size: 0.85em; opacity: 0.6; line-height: 1.5;";
+  entriesNote.textContent = "三项都能关。关掉后可用上方的“打开月馆藏宝阁”按钮进入。";
+  entriesRow.appendChild(entriesNote);
+
+  content.append(openButton, updateButton, status, entriesRow);
   section.append(head, content);
   host.appendChild(section);
   controlsObserver?.disconnect();

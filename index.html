@@ -376,16 +376,6 @@
         </details>
 
         <details class="mv-details">
-          <summary>打开方式设置</summary>
-          <div class="mv-details-body">
-            <div class="mv-switch-row"><div class="mv-switch-copy"><strong>悬浮球</strong><span>在页面边缘显示 月馆藏宝阁Moon Vault 悬浮球</span></div><label class="mv-switch"><input id="entryFab" type="checkbox" /><span class="mv-switch-track"></span></label></div>
-            <div class="mv-switch-row"><div class="mv-switch-copy"><strong>快捷回复</strong><span>在 Quick Reply 区域添加入口</span></div><label class="mv-switch"><input id="entryQuickReply" type="checkbox" /><span class="mv-switch-track"></span></label></div>
-            <div class="mv-switch-row"><div class="mv-switch-copy"><strong>魔法棒</strong><span>在酒馆助手面板添加入口</span></div><label class="mv-switch"><input id="entryWand" type="checkbox" /><span class="mv-switch-track"></span></label></div>
-            <p class="mv-entry-note" id="entryNote">三种入口可以全关。酒馆的扩展设置中始终保留“打开 月馆藏宝阁Moon Vault”按钮。</p>
-          </div>
-        </details>
-
-        <details class="mv-details">
           <summary>运行环境</summary>
           <div class="mv-details-body">
             <div class="mv-row"><span>浏览器</span><span id="browserInfo">读取中</span></div>
@@ -428,7 +418,6 @@
         reportSummary: byId("reportSummary"), viewReportButton: byId("viewReportButton"), downloadButton: byId("downloadButton"),
         reportLayer: byId("reportLayer"), reportPreview: byId("reportPreview"), closeReportButton: byId("closeReportButton"), copyButton: byId("copyButton"),
         startupTestButton: byId("startupTestButton"), reportTabUser: byId("reportTabUser"), reportTabAi: byId("reportTabAi"),
-        entryFab: byId("entryFab"), entryQuickReply: byId("entryQuickReply"), entryWand: byId("entryWand"), entryNote: byId("entryNote"),
         p95Detail: byId("p95Detail"), maxFrameDetail: byId("maxFrameDetail"), blockingDetail: byId("blockingDetail"),
         maxTaskDetail: byId("maxTaskDetail"), slowFrameDetail: byId("slowFrameDetail"), durationDetail: byId("durationDetail"), adviceList: byId("adviceList"),
         browserInfo: byId("browserInfo"), cpuInfo: byId("cpuInfo"), messageInfo: byId("messageInfo"), memoryInfo: byId("memoryInfo"), longtaskInfo: byId("longtaskInfo"), toast: byId("toast")
@@ -868,10 +857,18 @@
       }
       function closePanel() { const stage = elements.stage || document.getElementById("mvStage"); if (stage) stage.hidden = true; }
       function loadEntrySettings() {
-        try { state.entries = { ...state.entries, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; } catch { /* 独立预览无存储时使用默认值 */ }
-        elements.entryFab.checked = state.entries.fab;
-        elements.entryQuickReply.checked = state.entries.quickReply;
-        elements.entryWand.checked = state.entries.wand;
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (saved) state.entries = { ...state.entries, ...saved };
+        } catch { /* 存储不可用时使用默认值 */ }
+      }
+      function applyEntrySettings(entries) {
+        if (entries) state.entries = { ...state.entries, ...entries };
+        elements.fab.hidden = !state.entries.fab;
+        syncExternalEntries();
+      }
+      function exposeEntryHook() {
+        globalThis.__moonVaultApplyEntries = (entries) => applyEntrySettings(entries);
       }
       function makeExternalButton(className = "", label = "月馆藏宝阁Moon Vault") {
         const button = document.createElement("button"); button.type = "button";
@@ -888,11 +885,8 @@
         }
         const bar = document.getElementById("qr--bar");
         const popout = document.querySelector("#qr--popout .qr--body");
-        if (bar) {
-          const holder = bar.querySelector(":scope > .qr--buttons") || bar;
-          if (!holder.querySelector(":scope > .moon-vault-external-entry")) holder.appendChild(makeExternalButton("qr--button"));
-        }
-        if (popout && !popout.querySelector(":scope > .moon-vault-external-entry")) popout.appendChild(makeExternalButton("qr--button"));
+        if (bar && !bar.querySelector(".moon-vault-external-entry")) bar.prepend(makeExternalButton("qr--button", "藏宝阁"));
+        if (popout && !popout.querySelector(".moon-vault-external-entry")) popout.prepend(makeExternalButton("qr--button", "藏宝阁"));
         return Boolean(bar || popout);
       }
       function ensureWandEntry() {
@@ -915,19 +909,8 @@
         return true;
       }
       function syncExternalEntries() {
-        const quickReady = ensureQuickReplyEntry();
-        const wandReady = ensureWandEntry();
-        const unavailable = [];
-        if (state.entries.quickReply && !quickReady) unavailable.push("快捷回复栏未就绪");
-        if (state.entries.wand && !wandReady) unavailable.push("魔法棒菜单未就绪");
-        elements.entryNote.textContent = unavailable.length
-          ? `${unavailable.join("、")}，稍后会自动补上。扩展设置中的入口不受影响。`
-          : "三种入口可以全关。酒馆的扩展设置中始终保留“打开 月馆藏宝阁Moon Vault”按钮。";
-      }
-      function applyEntrySettings() {
-        state.entries = { fab: elements.entryFab.checked, quickReply: elements.entryQuickReply.checked, wand: elements.entryWand.checked };
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries)); } catch { /* 无存储权限时仅本次生效 */ }
-        elements.fab.hidden = !state.entries.fab; syncExternalEntries();
+        ensureQuickReplyEntry();
+        ensureWandEntry();
       }
 
       let toastTimer;
@@ -948,7 +931,11 @@
       elements.reportLayer.addEventListener("click", (event) => { if (event.target === elements.reportLayer) closeReport(); });
       elements.copyButton.addEventListener("click", copyReport);
       elements.downloadButton.addEventListener("click", downloadReport);
-      [elements.entryFab, elements.entryQuickReply, elements.entryWand].forEach((input) => input.addEventListener("change", applyEntrySettings));
+      window.addEventListener("moon-vault:entries", (event) => applyEntrySettings(event.detail));
+      window.addEventListener("storage", (event) => {
+        if (event.key !== STORAGE_KEY) return;
+        try { applyEntrySettings(JSON.parse(event.newValue || "null")); } catch { /* 忽略损坏数据 */ }
+      });
       document.addEventListener("click", (event) => {
         const trigger = event.target.closest?.("[data-moon-vault-open]");
         if (!trigger) return;
@@ -969,7 +956,7 @@
       window.addEventListener("keydown", (event) => { if (event.key === "Escape" && !elements.reportLayer.hidden) closeReport(); });
       window.addEventListener("load", () => setTimeout(readNavigationTiming, 0), { once: true });
 
-      loadEntrySettings(); refreshEnvironment(); readNavigationTiming(); updateCardUI(); updateReportSummary(); applyEntrySettings();
+      loadEntrySettings(); refreshEnvironment(); readNavigationTiming(); updateCardUI(); updateReportSummary(); applyEntrySettings(); exposeEntryHook();
       if (document.getElementById("send_form")) closePanel();
       connectTavernEvents();
       if (location.protocol !== "file:") {
