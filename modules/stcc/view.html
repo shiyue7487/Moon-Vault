@@ -72,6 +72,15 @@
     .stcc-backup span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .stcc-backup button { flex: none; padding: 5px 9px; border: 1px solid var(--mv-line); border-radius: 8px; color: var(--mv-text); background: var(--mv-card); font-size: 10px; cursor: pointer; }
     .stcc-empty { padding: 12px 0; color: var(--mv-muted); font-size: 11px; line-height: 1.7; }
+
+    .stcc-help { color: var(--mv-muted); font-size: 11px; line-height: 1.8; }
+    .stcc-help h3 { margin: 14px 0 6px; color: var(--mv-text); font-size: 12px; font-weight: 600; }
+    .stcc-help h3:first-child { margin-top: 0; }
+    .stcc-help p { margin: 6px 0; }
+    .stcc-help ol, .stcc-help ul { margin: 6px 0; padding-left: 18px; }
+    .stcc-help li { margin: 3px 0; }
+    .stcc-help code { padding: 1px 4px; border-radius: 4px; background: var(--mv-soft); font-size: 10px; }
+    .stcc-cmd { margin: 8px 0; padding: 10px; overflow-x: auto; border-radius: 10px; background: var(--mv-soft); color: var(--mv-text); font: 10px/1.7 "SFMono-Regular", Consolas, monospace; white-space: pre; }
   </style>
 </head>
 <body>
@@ -81,6 +90,56 @@
       <h1>STCC · 插件管理器</h1>
       <p>扫描已安装扩展，检查依赖与加载顺序，直接启停。改加载顺序、备份恢复需要服务端插件。</p>
     </div>
+
+    <details class="mv-details">
+      <summary>安装 / 更新 / 卸载说明（手机可用）</summary>
+      <div class="mv-details-body stcc-help">
+        <h3>一、先确认你的酒馆跑在哪</h3>
+        <ul>
+          <li>手机浏览器打开的是<b>电脑上的酒馆</b>：下面的复制文件、改配置都在电脑上做，手机只用打开网页。</li>
+          <li>酒馆直接跑在<b>手机里</b>（Termux 之类）：所有文件操作都在手机的 Termux 里执行，命令见下面第三节。</li>
+        </ul>
+
+        <h3>二、安装扩展（手机也能装）</h3>
+        <ol>
+          <li>打开酒馆，点顶栏的「扩展」图标（拼图形状）。</li>
+          <li>找到「安装扩展 / Install Extension」，输入仓库地址 <code>https://github.com/shiyue7487/Moon-Vault</code>，点安装。</li>
+          <li>装完刷新页面，右下角会出现月亮悬浮球，点它进入藏宝阁目录。</li>
+          <li>在目录里打开「STCC 插件管理器」右侧的开关，就能进来了。</li>
+          <li>没有悬浮球时：扩展页 → 藏宝阁 → 「打开方式」里勾上悬浮球 / 快捷回复 / 魔法棒。</li>
+        </ol>
+
+        <h3>三、安装服务端插件（可选）</h3>
+        <p>只有要「改加载顺序、备份恢复 manifest」才需要。不装也能查看、筛选、启停扩展。</p>
+        <ol>
+          <li>打开酒馆根目录的 <code>config.yaml</code>，把 <code>enableServerPlugins: false</code> 改成 <code>true</code>。</li>
+          <li>把扩展目录里的 <code>plugins/stcc</code> 整个文件夹复制到酒馆根目录的 <code>plugins/</code> 下，最终路径是 <code>plugins/stcc/index.js</code>。</li>
+          <li>重启酒馆进程（不是刷新页面），再刷新页面。</li>
+          <li>回到这里，概览右上角显示「已连接 v1.0.0」就说明插件生效了。</li>
+        </ol>
+        <p>手机 Termux 可以直接粘这段（路径按自己的改）：</p>
+        <pre class="stcc-cmd" id="termuxCmd">cd ~/SillyTavern
+sed -i 's/^enableServerPlugins: false/enableServerPlugins: true/' config.yaml
+cp -r public/scripts/extensions/third-party/Moon-Vault/plugins/stcc plugins/
+# 然后重启酒馆：Ctrl+C 停掉，再 node server.js</pre>
+        <button class="mv-secondary mv-full" id="copyTermuxButton" type="button" style="margin-top: 8px;">复制 Termux 命令</button>
+
+        <h3>四、以后怎么更新</h3>
+        <ul>
+          <li><b>扩展本体和模块界面可以直接前端更新</b>：扩展页 → 藏宝阁 → 「检查并更新」，或者第三方扩展列表里的更新按钮，点完自动拉取、刷新，<b>不需要再复制文件</b>。</li>
+          <li><b>服务端插件不跟着扩展更新</b>：插件代码没变就不用管；如果版本说明里写了「插件有改动」，就要把 <code>plugins/stcc</code> 重新复制一次并重启酒馆。</li>
+        </ul>
+
+        <h3>五、怎么卸载</h3>
+        <ol>
+          <li>先把悬浮球、快捷回复、魔法棒三个入口关掉（扩展页 → 藏宝阁 → 打开方式），避免页面残留按钮。</li>
+          <li>扩展本体：扩展页 → 第三方扩展 → 藏宝阁 → 删除（垃圾桶图标）；也可以手动删掉 <code>public/scripts/extensions/third-party/Moon-Vault</code> 整个目录。</li>
+          <li>服务端插件：<b>必须手动删</b>，直接删掉酒馆根目录的 <code>plugins/stcc</code>；如果不再需要服务端插件，把 <code>enableServerPlugins</code> 改回 <code>false</code>。</li>
+          <li>重启酒馆、刷新页面。模块开关存在浏览器本地，想清干净就在浏览器里清除该站点的本地存储。</li>
+          <li>卸载不会动你的角色卡、聊天记录和其他扩展。</li>
+        </ol>
+      </div>
+    </details>
 
     <section class="mv-card">
       <div class="mv-card-head"><h2>概览</h2><span class="mv-badge" id="serverBadge">检查中</span></div>

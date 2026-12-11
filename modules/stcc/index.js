@@ -61,6 +61,7 @@ export async function mount({ container, shell }) {
     issueBadge: byId("issueBadge"), issues: byId("issues"), analyzeButton: byId("analyzeButton"), preview: byId("preview"),
     backupBadge: byId("backupBadge"), backups: byId("backups"),
     exportButton: byId("exportButton"), footNote: byId("footNote"),
+    copyTermuxButton: byId("copyTermuxButton"), termuxCmd: byId("termuxCmd"),
   };
 
   let tavern = null;
@@ -535,6 +536,15 @@ export async function mount({ container, shell }) {
     shell.toast(state.issues.length ? `发现 ${state.issues.length} 个需要关注的点` : "依赖与顺序没有发现问题");
   });
   elements.exportButton.addEventListener("click", exportReport);
+  elements.copyTermuxButton?.addEventListener("click", async () => {
+    const commands = elements.termuxCmd?.textContent || "";
+    try {
+      await navigator.clipboard.writeText(commands);
+      shell.toast("安装命令已复制");
+    } catch {
+      shell.toast("复制失败，请长按命令手动复制");
+    }
+  });
 
   await refresh();
 
